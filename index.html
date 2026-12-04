@@ -2302,7 +2302,7 @@ const paths = {
   backspace: '<path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><path d="m17 9-6 6M11 9l6 6"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   wallet: '<path d="M3 6a3 3 0 0 1 3-3h12v4H6a3 3 0 0 0 0 6h15v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/><path d="M16 10h2"/>',
-  wechat: '<path d="M10.5 3C5.8 3 2 5.9 2 9.3c0 2 1.2 3.8 3.1 4.9l-.8 2.3 2.8-1.3c1.1.3 2.2.4 3.4.4 4.7 0 8.5-2.9 8.5-6.3S15.2 3 10.5 3Z"/><path d="M14 10.2c4.3 0 7.8 2.5 7.8 5.7 0 1.7-.9 3.2-2.4 4.3l.6 1.8-2.2-1c-1.1.4-2.4.7-3.8.7-3.9 0-7.1-2.1-7.7-4.9"/><path d="M7 8h.01M13 8h.01M12 15h.01M17 15h.01"/>',
+  wechat: '<path style="fill:currentColor;stroke:none" d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"/>',
   alipay: '<rect x="2" y="2" width="20" height="20" rx="6"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" style="fill:currentColor;stroke:none">支</text>',
   savings: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M5 15h4"/><text x="16" y="17" text-anchor="middle" font-size="10" font-weight="700" style="fill:currentColor;stroke:none">¥</text>',
   claim: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
@@ -2464,9 +2464,9 @@ function loadData() {
       return { budgets: {}, ...saved, accounts };
     }
   } catch {
-    return createSeedData();
+    return createEmptyData();
   }
-  return createSeedData();
+  return createEmptyData();
 }
 
 function chineseAmount(text) {
@@ -4355,7 +4355,7 @@ function renderLedger() {
       <select id="ledger-month" class="ledger-type" aria-label="筛选月份"><option value="all">全部月份</option>${monthOptions}</select>
       <select id="ledger-category" class="ledger-type" aria-label="筛选类别"><option value="all">全部类别</option>${ledgerCategoryOptions}</select>
       <select id="ledger-type" class="ledger-type" aria-label="筛选交易类型"><option value="all">全部类型</option><option value="expense" ${state.ledgerType === 'expense' ? 'selected' : ''}>支出</option><option value="income" ${state.ledgerType === 'income' ? 'selected' : ''}>收入</option><option value="transfer" ${state.ledgerType === 'transfer' ? 'selected' : ''}>转账</option></select>
-      <span class="ledger-result-count">当前 ${transactions.length} 笔</span><button class="text-button" data-action="new-empty">空账本自测</button>
+      <span class="ledger-result-count">当前 ${transactions.length} 笔</span>${data.transactions.some((tx) => String(tx.id).startsWith('seed-')) ? '<button class="text-button" data-action="remove-seed">删除初始账单</button>' : ''}<button class="text-button" data-action="new-empty">空账本自测</button>
     </div>
     ${groupMarkup || empty}`;
 }
@@ -4724,6 +4724,25 @@ document.addEventListener('click', (event) => {
       state.ledgerType = 'all';
       state.search = '';
       render();
+    },
+    'remove-seed': () => {
+      if (!window.confirm('将删除系统示例账单，并清零内置账户的期初余额和示例预算；你自己新增的记录会保留。是否继续？')) return;
+      const defaultAccounts = new Set(['wechat', 'alipay', 'bank', 'cash']);
+      const budgets = { ...data.budgets };
+      if (budgets[monthKey()] === 800000) delete budgets[monthKey()];
+      const nextData = {
+        ...data,
+        transactions: data.transactions.filter((tx) => !String(tx.id).startsWith('seed-')),
+        accounts: data.accounts.map((account) => defaultAccounts.has(account.id) ? { ...account, initialBalance: 0 } : account),
+        budgets,
+      };
+      if (!persist(nextData)) return;
+      state.ledgerMonth = 'all';
+      state.ledgerCategory = 'all';
+      state.ledgerType = 'all';
+      state.search = '';
+      render();
+      showToast('系统初始示例已删除，你自己的记录已保留');
     },
     'restore-demo': () => {
       data = resetData();
