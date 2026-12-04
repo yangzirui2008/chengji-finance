@@ -495,6 +495,19 @@ select {
   padding: 0 12px;
 }
 
+select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2370788a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px 16px;
+}
+
+.dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
 textarea {
   width: 100%;
   min-height: 84px;
@@ -517,8 +530,21 @@ textarea {
 
 .ledger-type {
   min-height: 48px;
-  background: hsl(var(--card));
+  background-color: hsl(var(--card));
   box-shadow: var(--shadow-card);
+}
+
+.ledger-toolbar > select {
+  flex: 1 1 0;
+  min-width: 132px;
+}
+
+.ledger-filters {
+  display: grid;
+  flex: 1 1 420px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
 }
 
 .account-balance.negative {
@@ -544,9 +570,17 @@ textarea {
   max-width: 142px;
   padding: 0;
   border: 0;
-  background: transparent;
+  background-color: transparent;
   font-size: 12px;
   font-weight: 600;
+}
+
+.tool-pill select {
+  padding-right: 18px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2370788a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0 center;
+  background-size: 14px 14px;
 }
 
 .tool-pill input {
@@ -795,7 +829,7 @@ textarea {
 .analysis-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
 }
 
 .summary-section,
@@ -1106,7 +1140,7 @@ textarea {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 
 .overview-card {
@@ -1242,7 +1276,7 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .ledger-toolbar .search-box {
@@ -1373,7 +1407,7 @@ textarea {
 .assets-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
 
 .account-card {
@@ -1842,18 +1876,21 @@ textarea {
 }
 
 .advanced-card h2 { font-size: 19px; }
-.advanced-card h3 { margin: 18px 0 8px; font-size: 14px; }
-.advanced-card > p { margin: 8px 0 16px; color: hsl(var(--muted-foreground)); font-size: 12px; line-height: 1.6; }
-.advanced-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid hsl(var(--border)); font-size: 13px; }
-.advanced-row:last-child { border-bottom: 0; }
+.advanced-card h3 { font-size: 14px; }
+.advanced-card > p { color: hsl(var(--muted-foreground)); font-size: 12px; line-height: 1.6; }
+.advanced-card > * { margin: 0; }
+.advanced-card > * + * { margin-top: 16px; }
+.advanced-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+.advanced-row + .advanced-row { margin-top: 0; padding-top: 14px; border-top: 1px solid hsl(var(--border)); }
 .advanced-row small { display: block; margin-top: 4px; color: hsl(var(--muted-foreground)); }
 .advanced-row > span:last-child { display: flex; gap: 6px; }
 .advanced-inline, .advanced-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .advanced-inline input { min-width: 0; flex: 1; }
-.advanced-empty { margin: 12px 0; color: hsl(var(--muted-foreground)); font-size: 12px; line-height: 1.6; }
-.advanced-toggle { display: flex; align-items: center; gap: 8px; margin: 14px 0; font-size: 13px; }
+.advanced-empty { color: hsl(var(--muted-foreground)); font-size: 12px; line-height: 1.6; }
+.advanced-toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .advanced-toggle input { width: 18px; height: 18px; min-height: auto; }
-.rate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rate-grid .form-field { margin: 0; }
 .category-budget-lines { display: grid; gap: 8px; margin-top: 12px; color: hsl(var(--primary)); font-size: 12px; }
 .entry-advanced { margin-top: 12px; border-radius: var(--radius-md); background: hsl(var(--card)); }
 .entry-advanced summary { padding: 14px 16px; cursor: pointer; font-size: 13px; font-weight: 700; }
@@ -2082,7 +2119,7 @@ textarea {
 .transfer-fields select {
   width: 100%;
   min-height: 56px;
-  background: hsl(var(--card));
+  background-color: hsl(var(--card));
 }
 
 .transfer-arrow {
@@ -2354,7 +2391,7 @@ textarea {
   .period-arrow { width: 38px; height: 38px; }
   .range-panel { align-items: stretch; flex-direction: column; }
   .range-panel label { justify-content: space-between; }
-  .analysis-grid { gap: 15px; }
+  .analysis-grid { gap: 12px; }
   .section-heading { padding: 18px; }
   .section-heading h2, .chart-heading h2 { font-size: 17px; }
   .stat-grid { gap: 9px; padding: 0 12px 12px; }
@@ -2376,18 +2413,23 @@ textarea {
   .transaction-row { gap: 12px; padding: 14px 16px; }
   .transaction-icon { width: 43px; height: 43px; }
   .transaction-main span { max-width: 46vw; }
-  .assets-grid { grid-template-columns: 1fr; gap: 13px; }
+  .assets-grid { grid-template-columns: 1fr; gap: 12px; }
   .account-card, .add-account-card { min-height: 165px; }
   .invoice-workspace { grid-template-columns: 1fr; }
   .invoice-actions { display: flex; }
   .budget-heading, .insight-actions, .evidence-banner { align-items: flex-start; flex-direction: column; }
   .import-list { max-height: 36dvh; }
   .advanced-grid, .entry-advanced-grid, .combined-fields { grid-template-columns: 1fr; }
+  .advanced-grid { gap: 12px; }
+  .advanced-card > * + * { margin-top: 12px; }
   .advanced-card { padding: 18px; }
-  .ledger-summary { gap: 8px; margin-bottom: 14px; }
+  .ledger-summary { gap: 8px; margin-bottom: 12px; }
+  .ledger-toolbar { gap: 8px; margin-bottom: 12px; }
+  .transaction-group { margin-bottom: 12px; }
+  .overview-cards { margin-bottom: 12px; }
   .ledger-summary-item { flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 12px; }
   .ledger-summary-item strong { font-size: 14px; text-align: left; }
-  .budget-metrics { gap: 8px; margin-top: 16px; }
+  .budget-metrics { gap: 8px; margin-top: 12px; }
   .budget-metric { padding: 11px 12px; }
   .budget-metric strong { font-size: 16px; }
   .entry-sheet { display: flex; height: 96dvh; flex-direction: column; overflow: hidden; }
@@ -5570,9 +5612,11 @@ function renderLedger() {
     </div>
     <div class="ledger-toolbar">
       <label class="search-box">${icon('search')}<input id="ledger-search" value="${escapeHtml(state.search)}" placeholder="搜索分类、备注或账户" aria-label="搜索账单" /></label>
+      <div class="ledger-filters">
       <select id="ledger-month" class="ledger-type" aria-label="筛选月份"><option value="all">全部月份</option>${monthOptions}</select>
       <select id="ledger-category" class="ledger-type" aria-label="筛选类别"><option value="all">全部类别</option>${ledgerCategoryOptions}</select>
       <select id="ledger-type" class="ledger-type" aria-label="筛选交易类型"><option value="all">全部类型</option><option value="expense" ${state.ledgerType === 'expense' ? 'selected' : ''}>支出</option><option value="income" ${state.ledgerType === 'income' ? 'selected' : ''}>收入</option><option value="transfer" ${state.ledgerType === 'transfer' ? 'selected' : ''}>转账</option></select>
+      </div>
       <span class="ledger-result-count">当前 ${transactions.length} 笔</span>${data.transactions.some((tx) => String(tx.id).startsWith('seed-')) ? '<button class="text-button" data-action="remove-seed">删除初始账单</button>' : ''}<button class="text-button" data-action="new-empty">空账本自测</button>
     </div>
     ${groupMarkup || empty}`;
