@@ -2225,7 +2225,6 @@ textarea {
   .mobile-theme { display: inline-flex; }
   .invoice-entry { width: 44px; padding: 0; }
   .invoice-entry span { display: none; }
-  .topbar-actions:has(.invoice-entry) .avatar-button { display: none; }
   .ledger-toolbar { gap: 8px; }
   .transaction-date { padding: 16px 16px 10px; }
   .transaction-row { gap: 12px; padding: 14px 16px; }
@@ -2258,7 +2257,7 @@ textarea {
     left: 12px;
     z-index: 40;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     align-items: center;
     padding: 10px 8px;
     border: 1px solid hsl(var(--border) / 0.65);
@@ -2288,17 +2287,17 @@ textarea {
 
   .mobile-add {
     display: grid;
-    width: 54px;
-    height: 54px;
+    width: 48px;
+    height: 48px;
     justify-self: center;
     place-items: center;
-    border-radius: 19px;
+    border-radius: 17px;
     background: hsl(var(--foreground));
     color: hsl(var(--background));
     box-shadow: 0 8px 20px hsl(var(--overlay) / 0.18);
   }
 
-  .mobile-add svg { width: 27px; height: 27px; }
+  .mobile-add svg { width: 24px; height: 24px; }
 
   .modal-backdrop {
     align-items: flex-end;
@@ -2337,6 +2336,18 @@ textarea {
   .keypad { gap: 8px; margin-top: 10px; }
   .key { min-height: 57px; border-radius: 17px; }
   .toast { bottom: calc(102px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 420px) {
+  .topbar { padding-right: 16px; padding-left: 16px; }
+  .topbar-row { gap: 10px; }
+  .topbar-actions { gap: 6px; }
+  .topbar-actions .soft-button { min-height: 38px; padding: 0 12px; }
+  .topbar-actions .icon-button { width: 38px; height: 38px; }
+  .avatar-button img { width: 36px; height: 36px; }
+  .page-title { font-size: 33px; }
+  .mobile-nav { padding: 8px 4px; }
+  .mobile-nav-item { font-size: 10px; }
 }
 
 @media (max-width: 370px) {
@@ -2389,6 +2400,7 @@ textarea {
         <button class="mobile-nav-item" data-page="ledger"><span data-icon="ledger"></span><span>账本</span></button>
         <button class="mobile-nav-item" data-page="assets"><span data-icon="assets"></span><span>资产</span></button>
         <button class="mobile-nav-item" data-page="analysis"><span data-icon="analysis"></span><span>分析</span></button>
+        <button class="mobile-nav-item" data-page="advanced"><span data-icon="sparkles"></span><span>高级</span></button>
         <button class="mobile-add" id="mobile-add" aria-label="记一笔"><span data-icon="plus"></span></button>
       </nav>
     </div>
