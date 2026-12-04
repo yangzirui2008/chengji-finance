@@ -1129,6 +1129,100 @@ textarea {
   font-size: 13px;
 }
 
+.ledger-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ledger-summary-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: hsl(var(--card));
+  box-shadow: var(--shadow-card);
+}
+
+.ledger-summary-item span {
+  flex: 0 0 auto;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+}
+
+.ledger-summary-item strong {
+  min-width: 0;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-align: right;
+}
+
+.ledger-summary-item.accent strong { color: hsl(var(--primary)); }
+
+.budget-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.budget-metric {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: hsl(var(--muted));
+}
+
+.budget-metric span {
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+}
+
+.budget-metric strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.budget-metric.emphasis {
+  background: hsl(var(--primary-soft));
+}
+
+.budget-metric.emphasis span,
+.budget-metric.emphasis strong { color: hsl(var(--primary)); }
+
+.budget-metric.emphasis.danger { background: hsl(var(--expense-soft)); }
+
+.budget-metric.emphasis.danger span,
+.budget-metric.emphasis.danger strong { color: hsl(var(--expense)); }
+
+.budget-daily {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px dashed hsl(var(--border));
+}
+
+.budget-daily strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-daily small {
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .overview-card.accent span {
   color: hsl(var(--primary) / 0.72);
 }
@@ -1640,6 +1734,41 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
+.ai-source {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ai-source span {
+  color: hsl(var(--muted-foreground));
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.ai-warning,
+.ai-missing {
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: hsl(var(--warning-soft));
+  color: hsl(var(--foreground));
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ai-missing { margin: 0 0 8px; }
+
+.ai-draft-card.needs-input {
+  border-color: hsl(var(--warning));
+}
+
 .mobile-theme {
   display: none;
 }
@@ -1682,6 +1811,23 @@ textarea {
 .recovery-ack input {
   width: auto;
   margin: 0;
+}
+
+.remember-device {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.remember-device input {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 2px 0 0;
 }
 
 .advanced-grid {
@@ -2238,6 +2384,12 @@ textarea {
   .import-list { max-height: 36dvh; }
   .advanced-grid, .entry-advanced-grid, .combined-fields { grid-template-columns: 1fr; }
   .advanced-card { padding: 18px; }
+  .ledger-summary { gap: 8px; margin-bottom: 14px; }
+  .ledger-summary-item { flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 12px; }
+  .ledger-summary-item strong { font-size: 14px; text-align: left; }
+  .budget-metrics { gap: 8px; margin-top: 16px; }
+  .budget-metric { padding: 11px 12px; }
+  .budget-metric strong { font-size: 16px; }
   .entry-sheet { display: flex; height: 96dvh; flex-direction: column; overflow: hidden; }
   .entry-header { flex: 0 0 auto; }
   .entry-step { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
@@ -2953,8 +3105,10 @@ function budgetInsight(snapshot, budget) {
   const futureSpent = summarize(snapshot.future.filter((tx) => tx.type === 'expense')).expense;
   const remaining = budget - spent;
   const ratio = budget > 0 ? spent / budget * 100 : 0;
+  const totalDays = daysBetween(snapshot.start, snapshot.end);
   const daysLeft = !isFuture && !isPast ? daysBetween(snapshot.asOf, snapshot.end) : 0;
   const daysPassed = isFuture ? 0 : daysBetween(snapshot.start, isPast ? snapshot.end : snapshot.asOf);
+  const timeRatio = totalDays > 0 ? Math.min(100, daysPassed / totalDays * 100) : 0;
   const dailyAllowance = daysLeft > 0 && remaining > 0 ? Math.floor(remaining / daysLeft) : 0;
   const unclassified = evidenceTransactions.filter((tx) => tx.category === 'other-expense').length;
   let explanation;
@@ -2969,7 +3123,7 @@ function budgetInsight(snapshot, budget) {
   } else if (remaining < 0) {
     explanation = `截至 ${snapshot.asOf}，已超预算 ${formatMoney(Math.abs(remaining))}。请先查看支出构成，再决定是否调整后续安排。`;
   } else {
-    explanation = `截至 ${snapshot.asOf}，已使用 ${ratio.toFixed(1)}%。含今天在内剩余 ${daysLeft} 天，日均还可安排 ${formatMoney(dailyAllowance)}。`;
+    explanation = `截至 ${snapshot.asOf}，已使用 ${ratio.toFixed(1)}%，时间过去 ${timeRatio.toFixed(1)}%。`;
   }
   return {
     ruleId: 'monthly-budget-v1',
@@ -2981,8 +3135,10 @@ function budgetInsight(snapshot, budget) {
     futureSpent,
     remaining,
     ratio,
+    totalDays,
     daysLeft,
     daysPassed,
+    timeRatio,
     dailyAllowance,
     unclassified,
     explanation,
@@ -4051,10 +4207,10 @@ function applyAvatar() {
   document.querySelectorAll('[data-avatar]').forEach((image) => { image.src = source; });
 }
 
-function avatarDialog({ onToast, onAdvanced, onAvatarChange, onLogout, onRecovery }) {
+function avatarDialog({ onToast, onAdvanced, onAvatarChange, onLogout, onRecovery, remembered, onRememberChange }) {
   const root = document.querySelector('#modal-root');
   let selected = '';
-  root.innerHTML = `<div class="modal-backdrop"><section class="dialog avatar-dialog" role="dialog" aria-modal="true" aria-label="自定义头像"><h2>自定义头像</h2><p class="dialog-subtitle">从本地相册选择图片，居中裁剪为正方形并压缩保存。图片不会上传。</p><img class="avatar-preview" id="avatar-preview" src="${avatarSource()}" alt="头像预览"/><input id="avatar-file" type="file" accept="image/*,.heic,.heif" hidden/><div class="modal-actions avatar-actions"><button class="text-button" id="restore-avatar">恢复默认</button><button class="text-button primary" id="choose-avatar">选择本地图片</button></div><div class="modal-actions"><button class="text-button" id="avatar-advanced">高级功能中心</button><button class="text-button" id="avatar-recovery">恢复码</button><button class="text-button danger" id="avatar-logout">退出并切换账号</button></div><div class="modal-actions"><button class="text-button" id="cancel-avatar">取消</button><button class="text-button primary" id="save-avatar" disabled>保存头像</button></div></section></div>`;
+  root.innerHTML = `<div class="modal-backdrop"><section class="dialog avatar-dialog" role="dialog" aria-modal="true" aria-label="自定义头像"><h2>自定义头像</h2><p class="dialog-subtitle">从本地相册选择图片，居中裁剪为正方形并压缩保存。图片不会上传。</p><img class="avatar-preview" id="avatar-preview" src="${avatarSource()}" alt="头像预览"/><input id="avatar-file" type="file" accept="image/*,.heic,.heif" hidden/><div class="modal-actions avatar-actions"><button class="text-button" id="restore-avatar">恢复默认</button><button class="text-button primary" id="choose-avatar">选择本地图片</button></div><div class="modal-actions"><button class="text-button" id="avatar-advanced">高级功能中心</button><button class="text-button" id="avatar-recovery">恢复码</button><button class="text-button danger" id="avatar-logout">退出并切换账号</button></div><label class="form-field remember-device"><input type="checkbox" id="avatar-remember" ${remembered ? 'checked' : ''} />同设备免登录：下次打开直接进入这个账本，共用设备请关闭</label><div class="modal-actions"><button class="text-button" id="cancel-avatar">取消</button><button class="text-button primary" id="save-avatar" disabled>保存头像</button></div></section></div>`;
   const preview = root.querySelector('#avatar-preview');
   const fileInput = root.querySelector('#avatar-file');
   const saveButton = root.querySelector('#save-avatar');
@@ -4063,6 +4219,7 @@ function avatarDialog({ onToast, onAdvanced, onAvatarChange, onLogout, onRecover
   root.querySelector('#cancel-avatar').addEventListener('click', close);
   root.querySelector('#avatar-advanced').addEventListener('click', () => { close(); onAdvanced?.(); });
   root.querySelector('#avatar-recovery').addEventListener('click', () => { close(); onRecovery?.(); });
+  root.querySelector('#avatar-remember').addEventListener('change', (event) => { onRememberChange?.(event.target.checked); });
   root.querySelector('#avatar-logout').addEventListener('click', () => { close(); onLogout?.(); });
   root.querySelector('.modal-backdrop').addEventListener('click', (event) => { if (event.target.classList.contains('modal-backdrop')) close(); });
   root.querySelector('#restore-avatar').addEventListener('click', () => {
@@ -4324,7 +4481,8 @@ function openAiRecognition({ accounts, onCommit, onToast, onBack }) {
   };
   const renderDrafts = (items, provider) => {
     drafts = items;
-    draftList.innerHTML = drafts.map((draft, index) => `<article class="ai-draft-card" data-draft-index="${index}"><div class="ai-draft-heading"><label><input type="checkbox" data-draft-selected checked/>第 ${index + 1} 笔草稿</label><strong>${draft.type === 'income' ? '收入' : '支出'}</strong></div><div class="invoice-form-grid"><label class="form-field">金额（元）<input data-field="amount" inputmode="decimal" value="${draft.amount ? (draft.amount / 100).toFixed(2) : ''}" placeholder="待补充"/></label><label class="form-field">日期<input data-field="date" type="date" value="${draft.date}"/></label></div><div class="invoice-form-grid"><label class="form-field">类型<select data-field="type"><option value="expense" ${draft.type === 'expense' ? 'selected' : ''}>支出</option><option value="income" ${draft.type === 'income' ? 'selected' : ''}>收入</option></select></label><label class="form-field">分类<select data-field="category">${categoryOptions(draft.type)}</select></label></div><label class="form-field">入账账户<select data-field="account">${accountOptions}</select></label><label class="form-field">备注<input data-field="note" maxlength="60" value="${escapeAiHtml(draft.note)}"/></label>${draft.expression ? `<p class="ai-expression">推算金额 · ${escapeAiHtml(draft.expression)}</p>` : ''}</article>`).join('');
+    const missingAmount = drafts.filter((draft) => !draft.amount).length;
+    draftList.innerHTML = `<p class="ai-source"><span>原始输入</span>${escapeAiHtml(input.value.trim())}</p>${missingAmount ? `<p class="ai-warning">有 ${missingAmount} 笔草稿没有识别出金额，请补充后再保存；未勾选的草稿不会写入账本。</p>` : ''}` + drafts.map((draft, index) => `<article class="ai-draft-card ${draft.amount ? '' : 'needs-input'}" data-draft-index="${index}"><div class="ai-draft-heading"><label><input type="checkbox" data-draft-selected checked/>第 ${index + 1} 笔草稿</label><strong>${draft.type === 'income' ? '收入' : '支出'}</strong></div><div class="invoice-form-grid"><label class="form-field">金额（元）<input data-field="amount" inputmode="decimal" value="${draft.amount ? (draft.amount / 100).toFixed(2) : ''}" placeholder="待补充"/></label><label class="form-field">日期<input data-field="date" type="date" value="${draft.date}"/></label></div><div class="invoice-form-grid"><label class="form-field">类型<select data-field="type"><option value="expense" ${draft.type === 'expense' ? 'selected' : ''}>支出</option><option value="income" ${draft.type === 'income' ? 'selected' : ''}>收入</option></select></label><label class="form-field">分类<select data-field="category">${categoryOptions(draft.type)}</select></label></div><label class="form-field">入账账户<select data-field="account">${accountOptions}</select></label><label class="form-field">备注<input data-field="note" maxlength="60" value="${escapeAiHtml(draft.note)}"/></label>${draft.amount ? '' : '<p class="ai-missing">金额未识别，请手动填写</p>'}${draft.expression ? `<p class="ai-expression">推算金额 · ${escapeAiHtml(draft.expression)}</p>` : ''}</article>`).join('');
     draftList.querySelectorAll('.ai-draft-card').forEach((card, index) => {
       card.querySelector('[data-field="category"]').value = drafts[index].category;
       card.querySelector('[data-field="type"]').addEventListener('change', (event) => {
@@ -4608,9 +4766,11 @@ function showBiometricLock(data) {
 
 // auth.js
 const REGISTRY_KEY = 'clear-ledger-encrypted-users-v1';
+const DEVICE_SESSION_KEY = 'clear-ledger-device-session-v1';
 const RECOVERY_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const RECOVERY_LENGTH = 24;
 const PBKDF2_ITERATIONS = 180000;
+let activeSession = null;
 
 function base64(buffer) {
   const bytes = new Uint8Array(buffer);
@@ -4725,7 +4885,30 @@ function replaceRecord(record) {
   saveRegistry(records);
 }
 
-function setSession(record, data, dataKey, onToast) {
+function loadDeviceSession() {
+  try {
+    const session = JSON.parse(localStorage.getItem(DEVICE_SESSION_KEY) || 'null');
+    return session && session.userId && session.key ? session : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveDeviceSession(recordId, raw) {
+  localStorage.setItem(DEVICE_SESSION_KEY, JSON.stringify({
+    userId: recordId,
+    key: base64(raw),
+    savedAt: new Date().toISOString(),
+  }));
+}
+
+function clearDeviceSession() {
+  localStorage.removeItem(DEVICE_SESSION_KEY);
+}
+
+function setSession(record, data, keyPair, onToast) {
+  const dataKey = keyPair.key;
+  activeSession = { recordId: record.id, raw: keyPair.raw };
   window.clearLedgerCurrentUser = { id: record.id, name: record.name };
   window.clearLedgerCurrentAvatar = data.avatar || null;
   let queue = Promise.resolve();
@@ -4785,9 +4968,29 @@ async function initializeSecureSession({ legacyData, onToast }) {
   const legacyAvatar = localStorage.getItem('clear-ledger-avatar');
   let records = loadRegistry();
 
+  const deviceSession = loadDeviceSession();
+  if (deviceSession) {
+    const record = records.find((item) => item.id === deviceSession.userId);
+    if (record) {
+      try {
+        const keyPair = await importDataKey(bytesFromBase64(deviceSession.key));
+        const data = await decryptPayload(record, keyPair.key);
+        setSession(record, data, keyPair, onToast);
+        onToast(`已在这台设备上自动登录 ${record.name}`);
+        return data;
+      } catch {
+        clearDeviceSession();
+      }
+    } else {
+      clearDeviceSession();
+    }
+  }
+
   return new Promise((resolve) => {
-  const enter = (record, data, dataKey, recoveryCode, message) => {
-    setSession(record, data, dataKey, onToast);
+  const enter = (record, data, keyPair, recoveryCode, message, remember) => {
+    setSession(record, data, keyPair, onToast);
+    if (remember) saveDeviceSession(record.id, keyPair.raw);
+    else clearDeviceSession();
     if (message) onToast(message);
     if (!recoveryCode) {
       root.innerHTML = '';
@@ -4812,13 +5015,16 @@ async function initializeSecureSession({ legacyData, onToast }) {
     const name = String(form.get('name') || '').trim();
     const pin = String(form.get('pin') || '');
     const confirm = String(form.get('confirm') || '');
+    const remember = form.get('remember') !== null;
     if (!name || name.length > 20) { onToast('请输入不超过 20 字的昵称'); return; }
     if (!/^\d{6,12}$/.test(pin)) { onToast('PIN 需要是 6–12 位数字'); return; }
     if (pin !== confirm) { onToast('两次输入的 PIN 不一致'); return; }
     const button = event.target.querySelector('button[type="submit"]');
     button.disabled = true;
     try {
-      const { raw, key: dataKey } = await createDataKey();
+      const keyPair = await createDataKey();
+      const { raw } = keyPair;
+      const dataKey = keyPair.key;
       const recoveryCode = generateRecoveryCode();
       const isFirst = records.length === 0;
       const data = isFirst && legacyAvailable ? normalizeData(legacyData) : createEmptyData();
@@ -4834,7 +5040,7 @@ async function initializeSecureSession({ legacyData, onToast }) {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem('clear-ledger-avatar');
       }
-      enter(record, data, dataKey, recoveryCode, `账号“${name}”已创建，数据已加密隔离`);
+      enter(record, data, keyPair, recoveryCode, `账号“${name}”已创建，数据已加密隔离`, remember);
     } catch (error) {
       onToast(`创建账号失败：${error.message}`);
       button.disabled = false;
@@ -4846,18 +5052,21 @@ async function initializeSecureSession({ legacyData, onToast }) {
     const form = new FormData(event.target);
     const record = records.find((item) => item.id === form.get('user'));
     const pin = String(form.get('pin') || '');
+    const remember = form.get('remember') !== null;
     const button = event.target.querySelector('button[type="submit"]');
     if (!record) { onToast('请选择账号'); return; }
     button.disabled = true;
     try {
       if (record.keyWrap) {
-        const { key: dataKey } = await unwrapDataKey(record.keyWrap, pin);
-        const data = await decryptPayload(record, dataKey);
-        enter(record, data, dataKey, null, `欢迎回来，${record.name}`);
+        const keyPair = await unwrapDataKey(record.keyWrap, pin);
+        const data = await decryptPayload(record, keyPair.key);
+        enter(record, data, keyPair, null, `欢迎回来，${record.name}`, remember);
         return;
       }
       const data = await decryptLegacyPayload(record, pin);
-      const { raw, key: dataKey } = await createDataKey();
+      const keyPair = await createDataKey();
+      const { raw } = keyPair;
+      const dataKey = keyPair.key;
       const recoveryCode = generateRecoveryCode();
       const migrated = { id: record.id, name: record.name, createdAt: record.createdAt };
       Object.assign(migrated, await encryptPayload(dataKey, data), {
@@ -4866,7 +5075,7 @@ async function initializeSecureSession({ legacyData, onToast }) {
       });
       replaceRecord(migrated);
       records = loadRegistry();
-      enter(migrated, data, dataKey, recoveryCode, '账号已升级为恢复码保护，请保存恢复码');
+      enter(migrated, data, keyPair, recoveryCode, '账号已升级为恢复码保护，请保存恢复码', remember);
     } catch {
       onToast('PIN 不正确或账号数据已损坏');
       button.disabled = false;
@@ -4880,6 +5089,7 @@ async function initializeSecureSession({ legacyData, onToast }) {
     const code = normalizeRecoveryCode(form.get('recovery'));
     const pin = String(form.get('pin') || '');
     const confirm = String(form.get('confirm') || '');
+    const remember = form.get('remember') !== null;
     if (!record) { onToast('请选择账号'); return; }
     if (!record.recoveryWrap) { onToast('该账号还没有恢复码，请用 PIN 登录后重新生成'); return; }
     if (!isRecoveryCode(code)) { onToast('恢复码格式不正确，应为 24 位字符'); return; }
@@ -4888,7 +5098,9 @@ async function initializeSecureSession({ legacyData, onToast }) {
     const button = event.target.querySelector('button[type="submit"]');
     button.disabled = true;
     try {
-      const { raw, key: dataKey } = await unwrapDataKey(record.recoveryWrap, code);
+      const keyPair = await unwrapDataKey(record.recoveryWrap, code);
+      const { raw } = keyPair;
+      const dataKey = keyPair.key;
       const data = await decryptPayload(record, dataKey);
       const nextCode = generateRecoveryCode();
       const updated = {
@@ -4902,27 +5114,29 @@ async function initializeSecureSession({ legacyData, onToast }) {
       };
       replaceRecord(updated);
       records = loadRegistry();
-      enter(updated, data, dataKey, nextCode, 'PIN 已重置，旧恢复码已失效');
+      enter(updated, data, keyPair, nextCode, 'PIN 已重置，旧恢复码已失效', remember);
     } catch {
       onToast('恢复码不正确或账号数据已损坏');
       button.disabled = false;
     }
   };
 
+  const rememberField = '<label class="form-field remember-device"><input type="checkbox" name="remember" checked />在这台设备上保持登录，下次打开直接进入账本（共用设备请取消勾选）</label>';
+
   const renderCreate = () => {
-    root.innerHTML = `<div class="modal-backdrop"><section class="dialog auth-dialog" role="dialog" aria-modal="true" aria-label="创建个人账号"><h2>创建你的加密账号</h2><p class="dialog-subtitle">每个人都有独立账本。PIN 只用于在本机生成加密密钥，不会保存或上传。</p><form id="create-user-form"><label class="form-field">姓名或昵称<input name="name" required maxlength="20" autocomplete="off" placeholder="例如：小白"/></label><label class="form-field">设置 6–12 位数字 PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="仅数字"/></label><label class="form-field">再次输入 PIN<input name="confirm" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="再次输入"/></label><button class="text-button primary auth-submit" type="submit">创建并进入我的账本</button></form></section></div>`;
+    root.innerHTML = `<div class="modal-backdrop"><section class="dialog auth-dialog" role="dialog" aria-modal="true" aria-label="创建个人账号"><h2>创建你的加密账号</h2><p class="dialog-subtitle">每个人都有独立账本。PIN 只用于在本机生成加密密钥，不会保存或上传。</p><form id="create-user-form"><label class="form-field">姓名或昵称<input name="name" required maxlength="20" autocomplete="off" placeholder="例如：小白"/></label><label class="form-field">设置 6–12 位数字 PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="仅数字"/></label><label class="form-field">再次输入 PIN<input name="confirm" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="再次输入"/></label>${rememberField}<button class="text-button primary auth-submit" type="submit">创建并进入我的账本</button></form></section></div>`;
     root.querySelector('#create-user-form').addEventListener('submit', create);
   };
 
   const renderLogin = () => {
-    root.innerHTML = `<div class="modal-backdrop"><section class="dialog auth-dialog" role="dialog" aria-modal="true" aria-label="登录个人账号"><h2>选择你的账号</h2><p class="dialog-subtitle">不同账号的账单、预算、头像和设置均独立加密保存。</p><form id="login-user-form"><label class="form-field">我的账号<select name="user">${accountOptions(records)}</select></label><label class="form-field">PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="current-password" placeholder="输入 6–12 位数字"/></label><button class="text-button primary auth-submit" type="submit">解锁我的账本</button></form><button class="text-button auth-create" id="forgot-pin">忘记 PIN？使用恢复码</button><button class="text-button auth-create" id="create-another">创建另一个独立账号</button></section></div>`;
+    root.innerHTML = `<div class="modal-backdrop"><section class="dialog auth-dialog" role="dialog" aria-modal="true" aria-label="登录个人账号"><h2>选择你的账号</h2><p class="dialog-subtitle">不同账号的账单、预算、头像和设置均独立加密保存。</p><form id="login-user-form"><label class="form-field">我的账号<select name="user">${accountOptions(records)}</select></label><label class="form-field">PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="current-password" placeholder="输入 6–12 位数字"/></label>${rememberField}<button class="text-button primary auth-submit" type="submit">解锁我的账本</button></form><button class="text-button auth-create" id="forgot-pin">忘记 PIN？使用恢复码</button><button class="text-button auth-create" id="create-another">创建另一个独立账号</button></section></div>`;
     root.querySelector('#login-user-form').addEventListener('submit', login);
     root.querySelector('#forgot-pin').addEventListener('click', renderRecover);
     root.querySelector('#create-another').addEventListener('click', renderCreate);
   };
 
   const renderRecover = () => {
-    root.innerHTML = `<div class="modal-backdrop"><section class="dialog auth-dialog" role="dialog" aria-modal="true" aria-label="使用恢复码重置 PIN"><h2>用恢复码重置 PIN</h2><p class="dialog-subtitle">恢复码只在本机验证，不会被保存或上传。重置后旧恢复码立即失效，并生成新的恢复码。</p><form id="recover-user-form"><label class="form-field">我的账号<select name="user">${accountOptions(records)}</select></label><label class="form-field">恢复码<input name="recovery" required autocomplete="off" spellcheck="false" placeholder="24 位字符，可忽略连字符"/></label><label class="form-field">设置新的 6–12 位数字 PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="仅数字"/></label><label class="form-field">再次输入新 PIN<input name="confirm" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="再次输入"/></label><button class="text-button primary auth-submit" type="submit">重置 PIN 并解锁账本</button></form><button class="text-button auth-create" id="back-login">返回登录</button></section></div>`;
+    root.innerHTML = `<div class="modal-backdrop"><section class="dialog auth-dialog" role="dialog" aria-modal="true" aria-label="使用恢复码重置 PIN"><h2>用恢复码重置 PIN</h2><p class="dialog-subtitle">恢复码只在本机验证，不会被保存或上传。重置后旧恢复码立即失效，并生成新的恢复码。</p><form id="recover-user-form"><label class="form-field">我的账号<select name="user">${accountOptions(records)}</select></label><label class="form-field">恢复码<input name="recovery" required autocomplete="off" spellcheck="false" placeholder="24 位字符，可忽略连字符"/></label><label class="form-field">设置新的 6–12 位数字 PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="仅数字"/></label><label class="form-field">再次输入新 PIN<input name="confirm" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="再次输入"/></label>${rememberField}<button class="text-button primary auth-submit" type="submit">重置 PIN 并解锁账本</button></form><button class="text-button auth-create" id="back-login">返回登录</button></section></div>`;
     root.querySelector('#recover-user-form').addEventListener('submit', recover);
     root.querySelector('#back-login').addEventListener('click', renderLogin);
   };
@@ -4968,8 +5182,21 @@ function openRecoveryCodeDialog({ onToast }) {
   });
 }
 
+function isDeviceRemembered() {
+  return Boolean(loadDeviceSession());
+}
+
+function setDeviceRemember(enabled) {
+  if (!activeSession) return false;
+  if (enabled) saveDeviceSession(activeSession.recordId, activeSession.raw);
+  else clearDeviceSession();
+  return true;
+}
+
 async function logoutSecureSession() {
   if (window.clearLedgerFlush) await window.clearLedgerFlush();
+  clearDeviceSession();
+  activeSession = null;
   delete window.clearLedgerSecureSave;
   delete window.clearLedgerFlush;
   delete window.clearLedgerCurrentUser;
@@ -5175,7 +5402,7 @@ function budgetCard() {
   const insight = currentBudgetInsight();
   const level = insight.ratio >= 100 ? 'danger' : insight.ratio >= 80 ? 'warning' : '';
   const title = insight.isFuture ? '预算计划' : insight.isPast ? '预算执行结果' : '本月预算';
-  const futureFact = insight.futureSpent && !insight.isFuture ? `<span>另有 ${formatMoney(insight.futureSpent)} 未来已登记，未计入已花</span>` : '';
+  const futureFact = insight.futureSpent && !insight.isFuture ? `<span>另有 ${formatMoney(insight.futureSpent)} 未来已登记，未计入已用</span>` : '';
   const classificationFact = insight.unclassified ? `<span>${insight.unclassified} 笔支出待分类，暂不做类别趋势判断</span>` : '';
   const evidenceAction = insight.isFuture ? '' : `<button class="text-button" data-action="budget-evidence">核对 ${formatMoney(insight.spent)} 的账单</button>`;
   const evidenceScope = insight.isFuture ? '月份开始后生成证据，当前不计算消费速度' : `证据口径：${insight.evidence.start} 至 ${insight.evidence.end}，仅含已发生支出`;
@@ -5184,11 +5411,22 @@ function budgetCard() {
     const name = [...categories.expense, ...categories.income].find((item) => item.id === categoryId)?.name || categoryId;
     return `<span>${name}：${formatMoney(spent)} / ${formatMoney(budget)} · ${(spent / budget * 100).toFixed(1)}%</span>`;
   }).join('');
+  const remainingLabel = insight.remaining >= 0 ? '剩余' : '超支';
+  const metrics = insight.budget ? `<div class="budget-metrics">
+      <div class="budget-metric"><span>已用</span><strong>${formatMoney(insight.spent)}</strong></div>
+      <div class="budget-metric"><span>预算</span><strong>${formatMoney(insight.budget)}</strong></div>
+      <div class="budget-metric emphasis ${insight.remaining < 0 ? 'danger' : ''}"><span>${remainingLabel}</span><strong>${formatMoney(Math.abs(insight.remaining))}</strong></div>
+    </div>` : `<div class="budget-numbers"><strong>${formatMoney(insight.spent)}</strong><span>本月尚未设置预算</span></div>`;
+  const pace = insight.isFuture ? '' : `<span>已用 ${insight.ratio.toFixed(1)}%</span><span>时间进度 ${insight.timeRatio.toFixed(1)}%（${insight.daysPassed}/${insight.totalDays} 天）</span>`;
+  const dailyReference = !insight.isPast && !insight.isFuture && insight.budget && insight.remaining > 0
+    ? `<div class="budget-daily"><strong>剩余日均参考额度 ${formatMoney(insight.dailyAllowance)}</strong><small>口径：剩余预算 ${formatMoney(insight.remaining)} ÷ 含今天在内剩余 ${insight.daysLeft} 天。仅按已记录账单估算，不代表实际可支配资金。</small></div>`
+    : '';
   return `<section class="budget-card panel" data-rule-id="${insight.ruleId}">
     <div class="budget-heading"><div><span class="section-icon">${icon('budget')}</span><span><h2>${title}</h2><p>${insight.explanation}</p></span></div><button class="text-button" data-action="budget">${insight.budget ? '调整预算' : '设置预算'}</button></div>
-    <div class="budget-numbers"><strong>${formatMoney(insight.spent)}</strong><span>${insight.budget ? `/ ${formatMoney(insight.budget)} · 已使用 ${insight.ratio.toFixed(1)}%` : '本月尚未设置预算'}</span></div>
+    ${metrics}
     <div class="progress-track"><div class="progress-bar ${level}" style="--progress:${Math.min(insight.ratio, 100).toFixed(2)}%"></div></div>
-    <div class="insight-facts"><span>已过去 ${insight.daysPassed} 天</span><span>剩余 ${insight.daysLeft} 天</span>${futureFact}${classificationFact}</div>
+    <div class="insight-facts">${pace}${futureFact}${classificationFact}</div>
+    ${dailyReference}
     ${categoryBudgetLines ? `<div class="category-budget-lines">${categoryBudgetLines}</div>` : ''}
     <div class="insight-actions"><small>${evidenceScope}</small>${evidenceAction}</div>
   </section>`;
@@ -5229,23 +5467,21 @@ function renderAnalysis() {
   const navigator = arrows || `<strong>${range.label}</strong>`;
   const rangePanel = state.period === 'range' ? `<div class="range-panel"><label>开始日期<input type="date" id="range-start" value="${range.start}" /></label><label>结束日期<input type="date" id="range-end" value="${range.end}" /></label></div>` : '';
 
+  const extraItems = [];
+  if (summary.claims) extraItems.push(statItem('待报销', formatMoney(summary.claims)));
+  if (refundIncome) extraItems.push(statItem('退款收入', formatMoney(refundIncome)));
+  if (transferTotal) extraItems.push(statItem('账户互转', formatMoney(transferTotal), 'primary'));
+  const extraSection = extraItems.length ? summarySection('extra', '其他收支', 'transfer', extraItems) : '';
+  const showDonut = categoryItems.length > 0 && categoryItems.length <= 5;
+
   return `<div class="period-tabs">${periods.map(([id, name]) => `<button class="period-tab ${state.period === id ? 'active' : ''}" data-period="${id}" aria-pressed="${state.period === id}">${name}</button>`).join('')}</div>
     <div class="period-navigator">${navigator}</div>${rangePanel}
     <div class="analysis-grid">
       ${summarySection('cashflow', '收入与支出', 'chart', [
         statItem('支出', formatMoney(summary.expense), 'expense'), statItem('收入', formatMoney(summary.income), 'income'),
         statItem('结余', formatMoney(summary.balance), 'primary'), statItem('日均支出', formatMoney(dailyExpense)),
-        statItem('退款（收入）', formatMoney(refundIncome)), statItem('报销待收', formatMoney(summary.claims)),
-        statItem('优惠', '未启用'), statItem('手续费', '未启用'),
       ])}
-      ${summarySection('claims', '报销', 'claim', [
-        statItem('待报销', formatMoney(summary.claims)), statItem('已报销', '暂无记录'),
-        statItem('报销记录', formatMoney(summary.claims)), statItem('报销收入', '暂无记录'),
-      ])}
-      ${summarySection('transfer', '转账', 'transfer', [
-        statItem('账户互转', formatMoney(transferTotal), 'primary'), statItem('转账笔数', `${transactions.filter((tx) => tx.type === 'transfer').length} 笔`),
-        statItem('还款', '暂无记录'), statItem('收款', '暂无记录'),
-      ])}
+      ${extraSection}
       ${budgetCard()}
       <section class="chart-card">
         <div class="chart-heading"><div><span class="section-icon">${icon('chart')}</span><h2>收支统计</h2></div>${exportButton}</div><div class="chart-meta">${chartRange} · 金额单位：元</div>
@@ -5263,8 +5499,8 @@ function renderAnalysis() {
         <div class="segmented">${trends.map(([id, name]) => `<button class="${state.trendMetric === id ? 'active' : ''}" data-trend-metric="${id}">${name}</button>`).join('')}</div>
       </section>
       <section class="chart-card wide">
-        <div class="chart-heading"><div><span class="section-icon">${icon('food')}</span><h2>分类支出柱状图与占比</h2></div>${exportButton}</div><div class="chart-meta">${chartRange} · 金额单位：元 · 按金额降序</div>
-        ${categoryDonut(categoryItems)}${categoryBarChart(categoryItems)}
+        <div class="chart-heading"><div><span class="section-icon">${icon('food')}</span><h2>分类支出</h2></div>${exportButton}</div><div class="chart-meta">${chartRange} · 金额单位：元 · 按金额降序${showDonut ? ' · 分类较少时附带占比环' : ''}</div>
+        ${categoryItems.length ? `${showDonut ? categoryDonut(categoryItems) : ''}${categoryBarChart(categoryItems)}` : categoryDonut(categoryItems)}
       </section>
     </div>`;
 }
@@ -5327,10 +5563,10 @@ function renderLedger() {
   const labelPrefix = hasFilters ? '筛选' : '本月';
   const monthOptions = [...new Set(currentLedgerTransactions().map((tx) => tx.date.slice(0, 7)))].sort().reverse().map((month) => `<option value="${month}" ${state.ledgerMonth === month ? 'selected' : ''}>${month.replace('-', ' 年 ')} 月</option>`).join('');
   const ledgerCategoryOptions = Object.entries(categories).map(([type, items]) => `<optgroup label="${type === 'expense' ? '支出分类' : '收入分类'}">${items.map((item) => `<option value="${item.id}" ${state.ledgerCategory === item.id ? 'selected' : ''}>${item.name}</option>`).join('')}</optgroup>`).join('');
-  return `${evidenceBanner}<div class="overview-cards">
-      <div class="overview-card accent"><span>${labelPrefix}净额</span><strong>${formatMoney(viewSummary.balance)}</strong></div>
-      <div class="overview-card"><span>${labelPrefix}支出</span><strong>${formatMoney(viewSummary.expense)}</strong></div>
-      <div class="overview-card"><span>${labelPrefix}收入</span><strong>${formatMoney(viewSummary.income)}</strong></div>
+  return `${evidenceBanner}<div class="ledger-summary">
+      <div class="ledger-summary-item accent"><span>${labelPrefix}净额</span><strong>${formatMoney(viewSummary.balance)}</strong></div>
+      <div class="ledger-summary-item"><span>${labelPrefix}支出</span><strong>${formatMoney(viewSummary.expense)}</strong></div>
+      <div class="ledger-summary-item"><span>${labelPrefix}收入</span><strong>${formatMoney(viewSummary.income)}</strong></div>
     </div>
     <div class="ledger-toolbar">
       <label class="search-box">${icon('search')}<input id="ledger-search" value="${escapeHtml(state.search)}" placeholder="搜索分类、备注或账户" aria-label="搜索账单" /></label>
@@ -5798,6 +6034,14 @@ document.addEventListener('click', (event) => {
       onAdvanced: () => { state.page = 'advanced'; render(); },
       onLogout: logoutSecureSession,
       onRecovery: () => openRecoveryCodeDialog({ onToast: showToast }),
+      remembered: isDeviceRemembered(),
+      onRememberChange: (enabled) => {
+        if (!setDeviceRemember(enabled)) {
+          showToast('当前会话已失效，请重新登录');
+          return;
+        }
+        showToast(enabled ? '已开启同设备免登录' : '已关闭同设备免登录，下次需要输入 PIN');
+      },
       onAvatarChange: (value) => {
         if (value) data.avatar = value;
         else delete data.avatar;
