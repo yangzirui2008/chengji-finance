@@ -1647,6 +1647,43 @@ textarea {
 .auth-dialog { width: min(460px, 100%); }
 .auth-submit, .auth-create { width: 100%; margin-top: 12px; }
 
+.recovery-code {
+  display: block;
+  padding: 16px;
+  border: 1px dashed hsl(var(--border));
+  border-radius: var(--radius-md);
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  text-align: center;
+  user-select: all;
+  word-break: break-all;
+}
+
+.recovery-actions {
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.recovery-ack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.recovery-ack input {
+  width: auto;
+  margin: 0;
+}
+
 .advanced-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4002,10 +4039,10 @@ function applyAvatar() {
   document.querySelectorAll('[data-avatar]').forEach((image) => { image.src = source; });
 }
 
-function avatarDialog({ onToast, onAdvanced, onAvatarChange, onLogout }) {
+function avatarDialog({ onToast, onAdvanced, onAvatarChange, onLogout, onRecovery }) {
   const root = document.querySelector('#modal-root');
   let selected = '';
-  root.innerHTML = `<div class="modal-backdrop"><section class="dialog avatar-dialog" role="dialog" aria-modal="true" aria-label="自定义头像"><h2>自定义头像</h2><p class="dialog-subtitle">从本地相册选择图片，居中裁剪为正方形并压缩保存。图片不会上传。</p><img class="avatar-preview" id="avatar-preview" src="${avatarSource()}" alt="头像预览"/><input id="avatar-file" type="file" accept="image/*,.heic,.heif" hidden/><div class="modal-actions avatar-actions"><button class="text-button" id="restore-avatar">恢复默认</button><button class="text-button primary" id="choose-avatar">选择本地图片</button></div><div class="modal-actions"><button class="text-button" id="avatar-advanced">高级功能中心</button><button class="text-button danger" id="avatar-logout">退出并切换账号</button></div><div class="modal-actions"><button class="text-button" id="cancel-avatar">取消</button><button class="text-button primary" id="save-avatar" disabled>保存头像</button></div></section></div>`;
+  root.innerHTML = `<div class="modal-backdrop"><section class="dialog avatar-dialog" role="dialog" aria-modal="true" aria-label="自定义头像"><h2>自定义头像</h2><p class="dialog-subtitle">从本地相册选择图片，居中裁剪为正方形并压缩保存。图片不会上传。</p><img class="avatar-preview" id="avatar-preview" src="${avatarSource()}" alt="头像预览"/><input id="avatar-file" type="file" accept="image/*,.heic,.heif" hidden/><div class="modal-actions avatar-actions"><button class="text-button" id="restore-avatar">恢复默认</button><button class="text-button primary" id="choose-avatar">选择本地图片</button></div><div class="modal-actions"><button class="text-button" id="avatar-advanced">高级功能中心</button><button class="text-button" id="avatar-recovery">恢复码</button><button class="text-button danger" id="avatar-logout">退出并切换账号</button></div><div class="modal-actions"><button class="text-button" id="cancel-avatar">取消</button><button class="text-button primary" id="save-avatar" disabled>保存头像</button></div></section></div>`;
   const preview = root.querySelector('#avatar-preview');
   const fileInput = root.querySelector('#avatar-file');
   const saveButton = root.querySelector('#save-avatar');
@@ -4013,6 +4050,7 @@ function avatarDialog({ onToast, onAdvanced, onAvatarChange, onLogout }) {
   root.querySelector('#choose-avatar').addEventListener('click', () => fileInput.click());
   root.querySelector('#cancel-avatar').addEventListener('click', close);
   root.querySelector('#avatar-advanced').addEventListener('click', () => { close(); onAdvanced?.(); });
+  root.querySelector('#avatar-recovery').addEventListener('click', () => { close(); onRecovery?.(); });
   root.querySelector('#avatar-logout').addEventListener('click', () => { close(); onLogout?.(); });
   root.querySelector('.modal-backdrop').addEventListener('click', (event) => { if (event.target.classList.contains('modal-backdrop')) close(); });
   root.querySelector('#restore-avatar').addEventListener('click', () => {
@@ -4558,6 +4596,9 @@ function showBiometricLock(data) {
 
 // auth.js
 const REGISTRY_KEY = 'clear-ledger-encrypted-users-v1';
+const RECOVERY_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const RECOVERY_LENGTH = 24;
+const PBKDF2_ITERATIONS = 180000;
 
 function base64(buffer) {
   const bytes = new Uint8Array(buffer);
@@ -4572,27 +4613,83 @@ function bytesFromBase64(text) {
   return Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
 }
 
-async function deriveKey(pin, salt) {
-  const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+function randomBytes(length) {
+  return crypto.getRandomValues(new Uint8Array(length));
+}
+
+function escapeAuthHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+}
+
+async function deriveKey(secret, salt) {
+  const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({
     name: 'PBKDF2',
     salt,
-    iterations: 180000,
+    iterations: PBKDF2_ITERATIONS,
     hash: 'SHA-256',
   }, material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 
+async function importDataKey(raw) {
+  const key = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  return { raw, key };
+}
+
+async function createDataKey() {
+  return importDataKey(randomBytes(32));
+}
+
+async function wrapDataKey(raw, secret) {
+  const salt = randomBytes(16);
+  const iv = randomBytes(12);
+  const key = await deriveKey(secret, salt);
+  const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, raw);
+  return { salt: base64(salt), iv: base64(iv), ciphertext: base64(ciphertext) };
+}
+
+async function unwrapDataKey(wrap, secret) {
+  const key = await deriveKey(secret, bytesFromBase64(wrap.salt));
+  const raw = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesFromBase64(wrap.iv) }, key, bytesFromBase64(wrap.ciphertext)));
+  return importDataKey(raw);
+}
+
 async function encryptPayload(key, data) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const iv = randomBytes(12);
   const encoded = new TextEncoder().encode(JSON.stringify(normalizeData(data)));
   const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
   return { iv: base64(iv), ciphertext: base64(ciphertext) };
 }
 
-async function decryptPayload(record, pin) {
-  const key = await deriveKey(pin, bytesFromBase64(record.salt));
+async function decryptPayload(record, key) {
   const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesFromBase64(record.iv) }, key, bytesFromBase64(record.ciphertext));
-  return { data: normalizeData(JSON.parse(new TextDecoder().decode(plaintext))), key };
+  return normalizeData(JSON.parse(new TextDecoder().decode(plaintext)));
+}
+
+async function decryptLegacyPayload(record, pin) {
+  const key = await deriveKey(pin, bytesFromBase64(record.salt));
+  return decryptPayload(record, key);
+}
+
+function generateRecoveryCode() {
+  const bytes = randomBytes(RECOVERY_LENGTH);
+  let code = '';
+  for (let index = 0; index < RECOVERY_LENGTH; index += 1) {
+    code += RECOVERY_ALPHABET[bytes[index] % RECOVERY_ALPHABET.length];
+  }
+  return code;
+}
+
+function formatRecoveryCode(code) {
+  return String(code).replace(/(.{6})(?=.)/g, '$1-');
+}
+
+function normalizeRecoveryCode(input) {
+  return String(input || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+}
+
+function isRecoveryCode(text) {
+  return new RegExp(`^[0-9A-HJKMNP-TV-Z]{${RECOVERY_LENGTH}}$`).test(text);
 }
 
 function loadRegistry() {
@@ -4608,7 +4705,15 @@ function saveRegistry(records) {
   localStorage.setItem(REGISTRY_KEY, JSON.stringify(records));
 }
 
-function setSession(record, data, key, onToast) {
+function replaceRecord(record) {
+  const records = loadRegistry();
+  const index = records.findIndex((item) => item.id === record.id);
+  if (index < 0) throw new Error('当前账号不存在');
+  records[index] = record;
+  saveRegistry(records);
+}
+
+function setSession(record, data, dataKey, onToast) {
   window.clearLedgerCurrentUser = { id: record.id, name: record.name };
   window.clearLedgerCurrentAvatar = data.avatar || null;
   let queue = Promise.resolve();
@@ -4616,7 +4721,7 @@ function setSession(record, data, key, onToast) {
   window.clearLedgerSecureSave = (nextData) => {
     const snapshot = JSON.parse(JSON.stringify(normalizeData(nextData)));
     queue = queue.then(async () => {
-      const encrypted = await encryptPayload(key, snapshot);
+      const encrypted = await encryptPayload(dataKey, snapshot);
       const records = loadRegistry();
       const index = records.findIndex((item) => item.id === record.id);
       if (index < 0) throw new Error('当前账号不存在');
@@ -4629,6 +4734,38 @@ function setSession(record, data, key, onToast) {
   };
 }
 
+function showRecoveryCode(root, { name, code, confirmLabel, onToast, onConfirm }) {
+  const shown = formatRecoveryCode(code);
+  root.innerHTML = `<div class="modal-backdrop"><section class="dialog auth-dialog" role="dialog" aria-modal="true" aria-label="保存恢复码"><h2>请保存你的恢复码</h2><p class="dialog-subtitle">忘记 PIN 时只能用这串恢复码找回账本。它只显示这一次，关闭后无法再次查看，请立即复制或下载保存。</p><code class="recovery-code" id="recovery-code">${escapeAuthHtml(shown)}</code><div class="modal-actions recovery-actions"><button class="text-button" id="copy-recovery" type="button">复制</button><button class="text-button" id="download-recovery" type="button">下载为文本文件</button></div><label class="form-field recovery-ack"><input type="checkbox" id="recovery-ack" />我已把恢复码保存到安全的地方</label><button class="text-button primary auth-submit" id="recovery-confirm" type="button" disabled>${escapeAuthHtml(confirmLabel)}</button></section></div>`;
+  const checkbox = root.querySelector('#recovery-ack');
+  const confirmButton = root.querySelector('#recovery-confirm');
+  checkbox.addEventListener('change', () => { confirmButton.disabled = !checkbox.checked; });
+  root.querySelector('#copy-recovery').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(shown);
+      onToast('恢复码已复制到剪贴板');
+    } catch {
+      onToast('浏览器不允许自动复制，请手动选中复制');
+    }
+  });
+  root.querySelector('#download-recovery').addEventListener('click', () => {
+    const text = `澄记账本恢复码\n账号：${name}\n恢复码：${shown}\n\n忘记 PIN 时，在登录界面选择“忘记 PIN？使用恢复码”，输入以上恢复码即可重置 PIN。\n恢复码只显示这一次，请妥善保存。\n`;
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `澄记恢复码-${String(name).replace(/[\\/:*?"<>|]/g, '_')}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  });
+  confirmButton.addEventListener('click', () => onConfirm());
+}
+
+function accountOptions(records) {
+  return records.map((record) => `<option value="${escapeAuthHtml(record.id)}">${escapeAuthHtml(record.name)}</option>`).join('');
+}
+
 async function initializeSecureSession({ legacyData, onToast }) {
   if (!crypto.subtle) throw new Error('加密账号需要 HTTPS 或 localhost 环境');
   const root = document.querySelector('#modal-root');
@@ -4637,6 +4774,26 @@ async function initializeSecureSession({ legacyData, onToast }) {
   let records = loadRegistry();
 
   return new Promise((resolve) => {
+  const enter = (record, data, dataKey, recoveryCode, message) => {
+    setSession(record, data, dataKey, onToast);
+    if (message) onToast(message);
+    if (!recoveryCode) {
+      root.innerHTML = '';
+      resolve(data);
+      return;
+    }
+    showRecoveryCode(root, {
+      name: record.name,
+      code: recoveryCode,
+      confirmLabel: '进入我的账本',
+      onToast,
+      onConfirm: () => {
+        root.innerHTML = '';
+        resolve(data);
+      },
+    });
+  };
+
   const create = async (event) => {
     event.preventDefault();
     const form = new FormData(event.target);
@@ -4649,22 +4806,23 @@ async function initializeSecureSession({ legacyData, onToast }) {
     const button = event.target.querySelector('button[type="submit"]');
     button.disabled = true;
     try {
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const key = await deriveKey(pin, salt);
+      const { raw, key: dataKey } = await createDataKey();
+      const recoveryCode = generateRecoveryCode();
       const isFirst = records.length === 0;
       const data = isFirst && legacyAvailable ? normalizeData(legacyData) : createEmptyData();
       if (isFirst && legacyAvatar) data.avatar = legacyAvatar;
-      const record = { id: uid(), name, salt: base64(salt), createdAt: new Date().toISOString() };
-      Object.assign(record, await encryptPayload(key, data));
+      const record = { id: uid(), name, createdAt: new Date().toISOString() };
+      Object.assign(record, await encryptPayload(dataKey, data), {
+        keyWrap: await wrapDataKey(raw, pin),
+        recoveryWrap: await wrapDataKey(raw, recoveryCode),
+      });
       saveRegistry([...records, record]);
+      records = loadRegistry();
       if (isFirst && legacyAvailable) {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem('clear-ledger-avatar');
       }
-      setSession(record, data, key, onToast);
-      root.innerHTML = '';
-      resolve(data);
-      onToast(`账号“${name}”已创建，数据已加密隔离`);
+      enter(record, data, dataKey, recoveryCode, `账号“${name}”已创建，数据已加密隔离`);
     } catch (error) {
       onToast(`创建账号失败：${error.message}`);
       button.disabled = false;
@@ -4680,13 +4838,61 @@ async function initializeSecureSession({ legacyData, onToast }) {
     if (!record) { onToast('请选择账号'); return; }
     button.disabled = true;
     try {
-      const { data, key } = await decryptPayload(record, pin);
-      setSession(record, data, key, onToast);
-      root.innerHTML = '';
-      resolve(data);
-      onToast(`欢迎回来，${record.name}`);
+      if (record.keyWrap) {
+        const { key: dataKey } = await unwrapDataKey(record.keyWrap, pin);
+        const data = await decryptPayload(record, dataKey);
+        enter(record, data, dataKey, null, `欢迎回来，${record.name}`);
+        return;
+      }
+      const data = await decryptLegacyPayload(record, pin);
+      const { raw, key: dataKey } = await createDataKey();
+      const recoveryCode = generateRecoveryCode();
+      const migrated = { id: record.id, name: record.name, createdAt: record.createdAt };
+      Object.assign(migrated, await encryptPayload(dataKey, data), {
+        keyWrap: await wrapDataKey(raw, pin),
+        recoveryWrap: await wrapDataKey(raw, recoveryCode),
+      });
+      replaceRecord(migrated);
+      records = loadRegistry();
+      enter(migrated, data, dataKey, recoveryCode, '账号已升级为恢复码保护，请保存恢复码');
     } catch {
       onToast('PIN 不正确或账号数据已损坏');
+      button.disabled = false;
+    }
+  };
+
+  const recover = async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    const record = records.find((item) => item.id === form.get('user'));
+    const code = normalizeRecoveryCode(form.get('recovery'));
+    const pin = String(form.get('pin') || '');
+    const confirm = String(form.get('confirm') || '');
+    if (!record) { onToast('请选择账号'); return; }
+    if (!record.recoveryWrap) { onToast('该账号还没有恢复码，请用 PIN 登录后重新生成'); return; }
+    if (!isRecoveryCode(code)) { onToast('恢复码格式不正确，应为 24 位字符'); return; }
+    if (!/^\d{6,12}$/.test(pin)) { onToast('新 PIN 需要是 6–12 位数字'); return; }
+    if (pin !== confirm) { onToast('两次输入的 PIN 不一致'); return; }
+    const button = event.target.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const { raw, key: dataKey } = await unwrapDataKey(record.recoveryWrap, code);
+      const data = await decryptPayload(record, dataKey);
+      const nextCode = generateRecoveryCode();
+      const updated = {
+        id: record.id,
+        name: record.name,
+        createdAt: record.createdAt,
+        ...await encryptPayload(dataKey, data),
+        keyWrap: await wrapDataKey(raw, pin),
+        recoveryWrap: await wrapDataKey(raw, nextCode),
+        updatedAt: new Date().toISOString(),
+      };
+      replaceRecord(updated);
+      records = loadRegistry();
+      enter(updated, data, dataKey, nextCode, 'PIN 已重置，旧恢复码已失效');
+    } catch {
+      onToast('恢复码不正确或账号数据已损坏');
       button.disabled = false;
     }
   };
@@ -4697,14 +4903,56 @@ async function initializeSecureSession({ legacyData, onToast }) {
   };
 
   const renderLogin = () => {
-    const options = records.map((record) => `<option value="${record.id}">${record.name}</option>`).join('');
-    root.innerHTML = `<div class="modal-backdrop"><section class="dialog auth-dialog" role="dialog" aria-modal="true" aria-label="登录个人账号"><h2>选择你的账号</h2><p class="dialog-subtitle">不同账号的账单、预算、头像和设置均独立加密保存。</p><form id="login-user-form"><label class="form-field">我的账号<select name="user">${options}</select></label><label class="form-field">PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="current-password" placeholder="输入 6–12 位数字"/></label><button class="text-button primary auth-submit" type="submit">解锁我的账本</button></form><button class="text-button auth-create" id="create-another">创建另一个独立账号</button></section></div>`;
+    root.innerHTML = `<div class="modal-backdrop"><section class="dialog auth-dialog" role="dialog" aria-modal="true" aria-label="登录个人账号"><h2>选择你的账号</h2><p class="dialog-subtitle">不同账号的账单、预算、头像和设置均独立加密保存。</p><form id="login-user-form"><label class="form-field">我的账号<select name="user">${accountOptions(records)}</select></label><label class="form-field">PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="current-password" placeholder="输入 6–12 位数字"/></label><button class="text-button primary auth-submit" type="submit">解锁我的账本</button></form><button class="text-button auth-create" id="forgot-pin">忘记 PIN？使用恢复码</button><button class="text-button auth-create" id="create-another">创建另一个独立账号</button></section></div>`;
     root.querySelector('#login-user-form').addEventListener('submit', login);
+    root.querySelector('#forgot-pin').addEventListener('click', renderRecover);
     root.querySelector('#create-another').addEventListener('click', renderCreate);
+  };
+
+  const renderRecover = () => {
+    root.innerHTML = `<div class="modal-backdrop"><section class="dialog auth-dialog" role="dialog" aria-modal="true" aria-label="使用恢复码重置 PIN"><h2>用恢复码重置 PIN</h2><p class="dialog-subtitle">恢复码只在本机验证，不会被保存或上传。重置后旧恢复码立即失效，并生成新的恢复码。</p><form id="recover-user-form"><label class="form-field">我的账号<select name="user">${accountOptions(records)}</select></label><label class="form-field">恢复码<input name="recovery" required autocomplete="off" spellcheck="false" placeholder="24 位字符，可忽略连字符"/></label><label class="form-field">设置新的 6–12 位数字 PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="仅数字"/></label><label class="form-field">再次输入新 PIN<input name="confirm" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="再次输入"/></label><button class="text-button primary auth-submit" type="submit">重置 PIN 并解锁账本</button></form><button class="text-button auth-create" id="back-login">返回登录</button></section></div>`;
+    root.querySelector('#recover-user-form').addEventListener('submit', recover);
+    root.querySelector('#back-login').addEventListener('click', renderLogin);
   };
 
   if (records.length) renderLogin();
   else renderCreate();
+  });
+}
+
+function openRecoveryCodeDialog({ onToast }) {
+  const root = document.querySelector('#modal-root');
+  const current = window.clearLedgerCurrentUser;
+  const record = current ? loadRegistry().find((item) => item.id === current.id) : null;
+  if (!record || !record.keyWrap) {
+    onToast('当前账号还没有恢复码保护');
+    return;
+  }
+  root.innerHTML = `<div class="modal-backdrop"><section class="dialog auth-dialog" role="dialog" aria-modal="true" aria-label="重新生成恢复码"><h2>重新生成恢复码</h2><p class="dialog-subtitle">生成后旧的恢复码立即失效。请输入当前 PIN 确认是本人操作。</p><form id="regenerate-recovery-form"><label class="form-field">当前 PIN<input name="pin" type="password" required inputmode="numeric" autocomplete="current-password" placeholder="输入 6–12 位数字"/></label><button class="text-button primary auth-submit" type="submit">生成新的恢复码</button></form><button class="text-button auth-create" id="cancel-regenerate">取消</button></section></div>`;
+  root.querySelector('#cancel-regenerate').addEventListener('click', () => { root.innerHTML = ''; });
+  root.querySelector('#regenerate-recovery-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const pin = String(new FormData(event.target).get('pin') || '');
+    const button = event.target.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const { raw } = await unwrapDataKey(record.keyWrap, pin);
+      const code = generateRecoveryCode();
+      replaceRecord({ ...record, recoveryWrap: await wrapDataKey(raw, code), updatedAt: new Date().toISOString() });
+      showRecoveryCode(root, {
+        name: record.name,
+        code,
+        confirmLabel: '我已保存，完成',
+        onToast,
+        onConfirm: () => {
+          root.innerHTML = '';
+          onToast('新的恢复码已生效');
+        },
+      });
+    } catch {
+      onToast('PIN 不正确');
+      button.disabled = false;
+    }
   });
 }
 
@@ -5537,6 +5785,7 @@ document.addEventListener('click', (event) => {
       onToast: showToast,
       onAdvanced: () => { state.page = 'advanced'; render(); },
       onLogout: logoutSecureSession,
+      onRecovery: () => openRecoveryCodeDialog({ onToast: showToast }),
       onAvatarChange: (value) => {
         if (value) data.avatar = value;
         else delete data.avatar;
