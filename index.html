@@ -1644,6 +1644,44 @@ textarea {
   display: none;
 }
 
+.advanced-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.advanced-card {
+  min-width: 0;
+  padding: 22px;
+}
+
+.advanced-card h2 { font-size: 19px; }
+.advanced-card h3 { margin: 18px 0 8px; font-size: 14px; }
+.advanced-card > p { margin: 8px 0 16px; color: hsl(var(--muted-foreground)); font-size: 12px; line-height: 1.6; }
+.advanced-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid hsl(var(--border)); font-size: 13px; }
+.advanced-row:last-child { border-bottom: 0; }
+.advanced-row small { display: block; margin-top: 4px; color: hsl(var(--muted-foreground)); }
+.advanced-row > span:last-child { display: flex; gap: 6px; }
+.advanced-inline, .advanced-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.advanced-inline input { min-width: 0; flex: 1; }
+.advanced-empty { margin: 12px 0; color: hsl(var(--muted-foreground)); font-size: 12px; line-height: 1.6; }
+.advanced-toggle { display: flex; align-items: center; gap: 8px; margin: 14px 0; font-size: 13px; }
+.advanced-toggle input { width: 18px; height: 18px; min-height: auto; }
+.rate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.category-budget-lines { display: grid; gap: 8px; margin-top: 12px; color: hsl(var(--primary)); font-size: 12px; }
+.entry-advanced { margin-top: 12px; border-radius: var(--radius-md); background: hsl(var(--card)); }
+.entry-advanced summary { padding: 14px 16px; cursor: pointer; font-size: 13px; font-weight: 700; }
+.entry-advanced summary span { color: hsl(var(--muted-foreground)); font-size: 11px; font-weight: 400; }
+.entry-advanced-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 16px 16px; }
+.combined-fields { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bill-photos { grid-column: 1 / -1; }
+.bill-photo-preview, .detail-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.bill-photo-preview img, .detail-photos img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+
+.mobile-pager {
+  display: none;
+}
+
 .mobile-nav {
   display: none;
 }
@@ -1710,6 +1748,22 @@ textarea {
   border-radius: 50%;
   background: hsl(var(--card));
   box-shadow: var(--shadow-card);
+}
+
+.entry-ai {
+  background: hsl(var(--primary-soft));
+  color: hsl(var(--primary));
+  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.16);
+}
+
+.ai-tool-pill {
+  border: 1px solid hsl(var(--primary) / 0.16);
+  background: hsl(var(--primary-soft));
+  color: hsl(var(--primary));
+}
+
+.ai-tool-pill svg {
+  color: hsl(var(--primary));
 }
 
 .type-switch {
@@ -2065,6 +2119,11 @@ textarea {
   transform: translate(-50%, 0);
 }
 
+@keyframes page-enter {
+  from { opacity: 0.35; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
 @keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -2138,6 +2197,19 @@ textarea {
   .invoice-actions { display: flex; }
   .budget-heading, .insight-actions, .evidence-banner { align-items: flex-start; flex-direction: column; }
   .import-list { max-height: 36dvh; }
+  .advanced-grid, .entry-advanced-grid, .combined-fields { grid-template-columns: 1fr; }
+  .advanced-card { padding: 18px; }
+  .entry-sheet { display: flex; height: 96dvh; flex-direction: column; overflow: hidden; }
+  .entry-header { flex: 0 0 auto; }
+  .entry-step { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .entry-sheet[data-mobile-page="categories"] .entry-step-amount { display: none; }
+  .entry-sheet[data-mobile-page="amount"] .entry-step-categories { display: none; }
+  .mobile-pager { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; }
+  .mobile-pager .text-button { padding: 10px 12px; white-space: nowrap; }
+  .page-dots { display: flex; gap: 7px; }
+  .page-dots button { display: flex; align-items: center; gap: 5px; padding: 8px 11px; border-radius: 999px; background: hsl(var(--muted)); color: hsl(var(--muted-foreground)); font-size: 12px; }
+  .page-dots button.active { background: hsl(var(--primary-soft)); color: hsl(var(--primary)); }
+  .page-enter { animation: page-enter 250ms var(--ease-standard) both; }
 
   .mobile-nav {
     position: fixed;
@@ -2257,6 +2329,7 @@ textarea {
           <button class="side-nav-item" data-page="ledger"><span data-icon="ledger"></span><span>账本</span></button>
           <button class="side-nav-item" data-page="assets"><span data-icon="assets"></span><span>资产</span></button>
           <button class="side-nav-item" data-page="analysis"><span data-icon="analysis"></span><span>分析</span></button>
+          <button class="side-nav-item" data-page="advanced"><span data-icon="sparkles"></span><span>高级功能</span></button>
         </nav>
         <button class="primary-add" id="desktop-add"><span data-icon="plus"></span><span>记一笔</span></button>
         <div class="sidebar-spacer"></div>
@@ -2447,12 +2520,26 @@ function createSeedData() {
   };
 }
 
+function normalizeData(data) {
+  const defaults = { quickOpen: false, fontScale: 1, activeLedgerId: 'main', rates: { USD: 7.2, EUR: 7.8, HKD: 0.92, JPY: 0.048 } };
+  return {
+    ...data,
+    ledgers: data.ledgers || [{ id: 'main', name: '默认账本' }],
+    recurring: data.recurring || [],
+    templates: data.templates || [],
+    customIcons: data.customIcons || {},
+    categoryBudgets: data.categoryBudgets || {},
+    settings: { ...defaults, ...(data.settings || {}), rates: { ...defaults.rates, ...(data.settings?.rates || {}) } },
+    transactions: data.transactions.map((tx) => ({ ...tx, ledgerId: tx.ledgerId || 'main' })),
+  };
+}
+
 function createEmptyData() {
   const empty = createSeedData();
   empty.transactions = [];
   empty.budgets = {};
   empty.accounts.forEach((account) => { account.initialBalance = 0; });
-  return empty;
+  return normalizeData(empty);
 }
 
 function loadData() {
@@ -2461,7 +2548,7 @@ function loadData() {
     if (saved && Array.isArray(saved.accounts) && Array.isArray(saved.transactions)) {
       const knownIcons = { wechat: 'wechat', alipay: 'alipay', bank: 'savings' };
       const accounts = saved.accounts.map((account) => ({ ...account, icon: knownIcons[account.id] || account.icon }));
-      return { budgets: {}, ...saved, accounts };
+      return normalizeData({ budgets: {}, ...saved, accounts });
     }
   } catch {
     return createEmptyData();
@@ -2532,6 +2619,16 @@ function validateTransaction(tx, accounts) {
     if (tx.subcategory && !parent.children?.some((item) => item.id === tx.subcategory)) throw new Error('子类别无效');
   }
   if (typeof tx.note !== 'string' || tx.note.length > 200) throw new Error('备注长度无效');
+  if (tx.payments) {
+    if (tx.type !== 'expense' || !Array.isArray(tx.payments) || tx.payments.length < 2) throw new Error('组合支付至少需要两个账户');
+    const total = tx.payments.reduce((sum, payment) => sum + payment.amount, 0);
+    if (total !== tx.amount) throw new Error('组合支付分账金额必须等于总额');
+    tx.payments.forEach((payment) => {
+      if (!Number.isSafeInteger(payment.amount) || payment.amount <= 0 || (accounts && !accounts.some((account) => account.id === payment.accountId))) throw new Error('组合支付账户或金额无效');
+    });
+  }
+  if (tx.photos && (!Array.isArray(tx.photos) || tx.photos.length > 3 || tx.photos.some((photo) => !String(photo).startsWith('data:image/')))) throw new Error('票据照片格式或数量无效');
+  if (tx.originalAmount !== undefined && (!Number.isSafeInteger(tx.originalAmount) || tx.originalAmount <= 0 || !Number.isFinite(tx.exchangeRate) || tx.exchangeRate <= 0)) throw new Error('原币金额或汇率无效');
   return tx;
 }
 
@@ -2541,7 +2638,7 @@ function saveData(data) {
 }
 
 function resetData() {
-  const data = createSeedData();
+  const data = normalizeData(createSeedData());
   saveData(data);
   return data;
 }
@@ -2567,6 +2664,10 @@ function getAccountBalance(accountId, data, until) {
   return data.transactions.reduce((balance, tx) => {
     if (until && tx.date > until) return balance;
     if (tx.type === 'income' && tx.accountId === accountId) return balance + tx.amount;
+    if (tx.type === 'expense' && Array.isArray(tx.payments)) {
+      const payment = tx.payments.find((item) => item.accountId === accountId);
+      return payment ? balance - payment.amount : balance;
+    }
     if (tx.type === 'expense' && tx.accountId === accountId) return balance - tx.amount;
     if (tx.type === 'transfer') {
       if (tx.accountId === accountId) balance -= tx.amount;
@@ -2848,27 +2949,40 @@ function escapeEntryHtml(value) {
 }
 
 class EntrySheet {
-  constructor({ accounts, onSave, onToast, onInvoice, onAi, initialTransaction = null }) {
+  constructor({ accounts, onSave, onCommit, onToast, onInvoice, onAi, templates = [], quickOpen = false, rates = {}, initialTransaction = null }) {
     this.root = document.querySelector('#modal-root');
     this.accounts = accounts;
     this.onSave = onSave;
+    this.onCommit = onCommit;
+    this.templates = templates;
+    this.rates = rates;
     this.onToast = onToast;
     this.onInvoice = onInvoice;
     this.onAi = onAi;
     this.initial = initialTransaction;
+    this.mobilePage = quickOpen ? 'amount' : 'categories';
     this.state = {
       type: initialTransaction?.type || 'expense',
       category: initialTransaction?.category || 'food',
       subcategory: initialTransaction?.subcategory || (initialTransaction ? undefined : 'meals'),
       accountId: initialTransaction?.accountId || accounts[0]?.id,
       toAccountId: initialTransaction?.toAccountId || accounts[1]?.id || accounts[0]?.id,
-      amount: initialTransaction ? (initialTransaction.amount / 100).toFixed(2).replace(/\.?0+$/, '') : '0',
+      amount: initialTransaction ? ((initialTransaction.originalAmount || initialTransaction.amount) / 100).toFixed(2).replace(/\.?0+$/, '') : '0',
       operand: null,
       operator: null,
       awaiting: false,
       note: initialTransaction?.note || '',
       claim: Boolean(initialTransaction?.claim),
       date: initialTransaction?.date || todayISO(),
+      currency: initialTransaction?.originalCurrency || 'CNY',
+      exchangeRate: initialTransaction?.exchangeRate || 1,
+      combined: Boolean(initialTransaction?.payments),
+      secondAccountId: initialTransaction?.payments?.[1]?.accountId || accounts[1]?.id || accounts[0]?.id,
+      secondAmount: initialTransaction?.payments ? String(initialTransaction.payments[1].amount / 100) : '',
+      photos: initialTransaction?.photos || [],
+      installmentMonths: 1,
+      installmentMode: 'expenditure',
+      recurring: '',
     };
     this.keyHandler = (event) => this.handleKeyboard(event);
     document.addEventListener('keydown', this.keyHandler);
@@ -2897,24 +3011,41 @@ class EntrySheet {
     const accountTool = state.type === 'transfer' ? '' : `<label class="tool-pill">${icon('wallet')}<select id="entry-account" aria-label="选择账户">${accountOptions}</select></label>`;
     const claimTool = state.type === 'expense' ? `<button class="tool-pill ${state.claim ? 'active' : ''}" data-action="claim" aria-pressed="${state.claim}">${icon('claim')}报销</button>` : '';
     const invoiceTool = state.type === 'expense' ? `<button class="tool-pill" data-action="invoice">${icon('invoice')}发票识别</button>` : '';
-    const aiTool = `<button class="tool-pill" data-action="ai">${icon('sparkles')}AI 识别</button>`;
+    const aiTool = `<button class="tool-pill ai-tool-pill" data-action="ai">${icon('sparkles')}AI 识别</button>`;
+    const templateOptions = this.templates.map((template) => `<option value="${template.id}">${escapeEntryHtml(template.name)}</option>`).join('');
+    const currencyOptions = ['CNY', ...Object.keys(this.rates)].map((currency) => `<option value="${currency}" ${state.currency === currency ? 'selected' : ''}>${currency}</option>`).join('');
+    const secondAccountOptions = this.accounts.map((account) => `<option value="${account.id}" ${account.id === state.secondAccountId ? 'selected' : ''}>${escapeEntryHtml(account.name)}</option>`).join('');
+    const advancedOptions = state.type === 'transfer' ? '' : `<details class="entry-advanced"><summary>高级选项 <span>模板 / 多币种 / 组合支付 / 分期 / 周期 / 照片</span></summary><div class="entry-advanced-grid">
+      <label class="form-field">快捷模板<select id="entry-template"><option value="">选择后自动填充</option>${templateOptions}</select></label>
+      <label class="form-field">币种<select data-advanced-field="currency">${currencyOptions}</select></label>
+      <label class="form-field">折算汇率（CNY）<input data-advanced-field="exchangeRate" type="number" min="0.000001" step="0.000001" value="${state.exchangeRate}" ${state.currency === 'CNY' ? 'disabled' : ''}/></label>
+      <label class="form-field">周期账单<select data-advanced-field="recurring"><option value="">不重复</option><option value="weekly" ${state.recurring === 'weekly' ? 'selected' : ''}>每周</option><option value="monthly" ${state.recurring === 'monthly' ? 'selected' : ''}>每月</option><option value="yearly" ${state.recurring === 'yearly' ? 'selected' : ''}>每年</option></select></label>
+      <label class="form-field">分期模式<select data-advanced-field="installmentMode"><option value="expenditure">支出分期</option><option value="bill" ${state.installmentMode === 'bill' ? 'selected' : ''}>账单分期</option></select></label>
+      <label class="form-field">期数<select data-advanced-field="installmentMonths">${[1, 2, 3, 6, 12, 24].map((months) => `<option value="${months}" ${state.installmentMonths === months ? 'selected' : ''}>${months === 1 ? '不分期' : `${months} 期`}</option>`).join('')}</select></label>
+      <label class="advanced-toggle"><input data-advanced-field="combined" type="checkbox" ${state.combined ? 'checked' : ''}/>使用两个账户组合支付</label>
+      <div class="combined-fields" ${state.combined ? '' : 'hidden'}><label class="form-field">第二账户<select data-advanced-field="secondAccountId">${secondAccountOptions}</select></label><label class="form-field">第二账户承担（CNY 元）<input data-advanced-field="secondAmount" inputmode="decimal" value="${state.secondAmount}" placeholder="0.00"/></label></div>
+      <label class="form-field bill-photos">票据照片（最多 3 张）<input id="bill-photos" type="file" accept="image/*" multiple/><span class="bill-photo-preview">${state.photos.map((photo) => `<img src="${photo}" alt="票据照片预览"/>`).join('')}</span></label>
+    </div></details>`;
 
     this.root.innerHTML = `
       <div class="modal-backdrop">
-        <section class="entry-sheet" data-type="${state.type}" role="dialog" aria-modal="true" aria-label="新增${typeNames[state.type]}记录">
+        <section class="entry-sheet" data-type="${state.type}" data-mobile-page="${this.mobilePage}" role="dialog" aria-modal="true" aria-label="新增${typeNames[state.type]}记录">
           <header class="entry-header">
             <button class="entry-close" data-action="close" aria-label="关闭">${icon('close')}</button>
             <div class="type-switch">${Object.entries(typeNames).map(([type, name]) => `<button data-entry-type="${type}" class="${type === state.type ? 'active' : ''}" aria-pressed="${type === state.type}">${name}</button>`).join('')}</div>
-            <span class="entry-header-spacer"></span>
+            <button class="entry-close entry-ai" data-action="ai" aria-label="AI 识别" title="AI 识别">${icon('sparkles')}</button>
           </header>
+          <div class="entry-step entry-step-categories">
           ${mainArea}
           <div class="entry-tools">
+            ${aiTool}
             ${accountTool}
             <label class="tool-pill">${icon('clock')}<input id="entry-date" type="date" value="${state.date}" max="9999-12-31" aria-label="记录日期" /></label>
             ${claimTool}
             ${invoiceTool}
-            ${aiTool}
           </div>
+          </div>
+          <div class="entry-step entry-step-amount">
           <div class="amount-panel">
             <div class="amount-display"><small>¥</small><span id="amount-text">0.00</span></div>
             <div class="expression-hint" id="expression-hint"></div>
@@ -2924,11 +3055,18 @@ class EntrySheet {
               <span class="date-button">${state.date.slice(5).replace('-', '/')}</span>
             </div>
           </div>
+          ${advancedOptions}
           <div class="keypad" aria-label="数字键盘">
             <button class="key" data-digit="1">1</button><button class="key" data-digit="2">2</button><button class="key" data-digit="3">3</button><button class="key" data-action="backspace" aria-label="退格">${icon('backspace')}</button>
             <button class="key" data-digit="4">4</button><button class="key" data-digit="5">5</button><button class="key" data-digit="6">6</button><button class="key key-action" data-operator="add" aria-label="加法，再按切换乘法">+ ×</button>
             <button class="key" data-digit="7">7</button><button class="key" data-digit="8">8</button><button class="key" data-digit="9">9</button><button class="key key-action" data-operator="subtract" aria-label="减法，再按切换除法">− ÷</button>
             <button class="key" data-action="decimal">.</button><button class="key" data-digit="0">0</button><button class="key key-record" data-action="${this.initial ? 'close' : 'record'}">${this.initial ? '取消' : '再记一笔'}</button><button class="key key-done" data-action="done">${this.initial ? '保存' : '完成'}</button>
+          </div>
+          </div>
+          <div class="mobile-pager" aria-label="记账步骤">
+            <button class="text-button" data-action="prev-step" ${this.mobilePage === 'categories' ? 'disabled' : ''}>上一页</button>
+            <div class="page-dots"><button data-action="page-categories" class="${this.mobilePage === 'categories' ? 'active' : ''}" aria-label="第1页：分类" aria-pressed="${this.mobilePage === 'categories'}">1<span>分类</span></button><button data-action="page-amount" class="${this.mobilePage === 'amount' ? 'active' : ''}" aria-label="第2页：金额" aria-pressed="${this.mobilePage === 'amount'}">2<span>金额</span></button></div>
+            <button class="text-button primary" data-action="next-step">${this.mobilePage === 'categories' ? '下一步：金额' : '返回分类'}</button>
           </div>
         </section>
       </div>`;
@@ -2960,6 +3098,10 @@ class EntrySheet {
         claim: () => { this.state.claim = !this.state.claim; button.classList.toggle('active', this.state.claim); button.setAttribute('aria-pressed', this.state.claim); },
         invoice: () => { event.stopPropagation(); this.close(); this.onInvoice?.(); },
         ai: () => { event.stopPropagation(); this.close(); this.onAi?.(); },
+        'next-step': () => this.setMobilePage(this.mobilePage === 'categories' ? 'amount' : 'categories'),
+        'prev-step': () => this.setMobilePage('categories'),
+        'page-categories': () => this.setMobilePage('categories'),
+        'page-amount': () => this.setMobilePage('amount'),
         record: () => this.save(true),
         done: () => this.save(false),
       };
@@ -2972,9 +3114,92 @@ class EntrySheet {
     sheet.querySelector('#entry-account')?.addEventListener('change', (event) => { this.state.accountId = event.target.value; });
     sheet.querySelector('#entry-from-account')?.addEventListener('change', (event) => { this.state.accountId = event.target.value; });
     sheet.querySelector('#entry-to-account')?.addEventListener('change', (event) => { this.state.toAccountId = event.target.value; });
+    sheet.querySelector('#entry-template')?.addEventListener('change', (event) => { if (event.target.value) this.applyTemplate(event.target.value); });
+    sheet.querySelectorAll('[data-advanced-field]').forEach((input) => {
+      input.addEventListener('input', () => this.handleAdvancedField(input));
+      input.addEventListener('change', () => this.handleAdvancedField(input));
+    });
+    sheet.querySelector('#bill-photos')?.addEventListener('change', (event) => this.loadBillPhotos(event.target.files));
+  }
+
+  applyTemplate(id) {
+    const template = this.templates.find((item) => item.id === id);
+    if (!template) return;
+    Object.assign(this.state, {
+      type: template.type,
+      category: template.category,
+      subcategory: template.subcategory,
+      accountId: template.accountId,
+      toAccountId: template.toAccountId,
+      amount: String(template.amount / 100),
+      note: template.note,
+    });
+    this.mobilePage = 'amount';
+    this.render();
+    this.onToast('模板已应用，可继续修改');
+  }
+
+  handleAdvancedField(input) {
+    const key = input.dataset.advancedField;
+    let value = input.type === 'checkbox' ? input.checked : input.value;
+    if (key === 'installmentMonths') value = Number(value);
+    if (key === 'exchangeRate') value = Number(value);
+    this.state[key] = value;
+    if (key === 'currency') {
+      this.state.exchangeRate = value === 'CNY' ? 1 : this.rates[value] || 1;
+      const rate = this.root.querySelector('[data-advanced-field="exchangeRate"]');
+      rate.value = this.state.exchangeRate;
+      rate.disabled = value === 'CNY';
+    }
+    if (key === 'combined') this.root.querySelector('.combined-fields').hidden = !value;
+  }
+
+  async loadBillPhotos(files) {
+    const selected = Array.from(files).slice(0, 3);
+    if (files.length > 3) this.onToast('最多添加 3 张照片');
+    const photos = [];
+    for (const file of selected) {
+      try {
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+        await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = url; });
+        const scale = Math.min(1, 640 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(image.naturalWidth * scale);
+        canvas.height = Math.round(image.naturalHeight * scale);
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        photos.push(canvas.toDataURL('image/jpeg', 0.76));
+        URL.revokeObjectURL(url);
+      } catch {
+        this.onToast(`无法读取图片：${file.name}`);
+      }
+    }
+    this.state.photos = photos;
+    const preview = this.root.querySelector('.bill-photo-preview');
+    preview.innerHTML = photos.map((photo) => `<img src="${photo}" alt="票据照片预览"/>`).join('');
+  }
+
+  setMobilePage(page) {
+    this.mobilePage = page;
+    const sheet = this.root.querySelector('.entry-sheet');
+    if (!sheet) return;
+    sheet.dataset.mobilePage = page;
+    sheet.querySelector('[data-action="prev-step"]').disabled = page === 'categories';
+    sheet.querySelector('[data-action="next-step"]').textContent = page === 'categories' ? '下一步：金额' : '返回分类';
+    sheet.querySelectorAll('.page-dots button').forEach((button) => {
+      const active = button.dataset.action === (page === 'categories' ? 'page-categories' : 'page-amount');
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', active);
+    });
+    const step = sheet.querySelector(page === 'categories' ? '.entry-step-categories' : '.entry-step-amount');
+    step.classList.remove('page-enter');
+    void step.offsetWidth;
+    step.classList.add('page-enter');
+    step.scrollTop = 0;
   }
 
   changeType(type) {
+    this.mobilePage = 'categories';
     this.state.type = type;
     const first = categories[type]?.[0];
     this.state.category = first?.id;
@@ -3095,6 +3320,14 @@ class EntrySheet {
       this.onToast('请先创建账户');
       return;
     }
+    if (this.state.recurring && this.state.installmentMonths > 1) {
+      this.onToast('周期账单和分期请择一使用');
+      return;
+    }
+    if (this.state.combined && this.state.installmentMonths > 1) {
+      this.onToast('组合支付与分期请分开记录，避免分账和期次口径混淆');
+      return;
+    }
     const tx = {
       id: this.initial?.id || uid(),
       type: this.state.type,
@@ -3110,23 +3343,80 @@ class EntrySheet {
       tx.category = this.state.category;
       if (this.state.subcategory) tx.subcategory = this.state.subcategory;
     }
+    if (this.state.currency !== 'CNY') {
+      const rate = Number(this.state.exchangeRate);
+      if (!Number.isFinite(rate) || rate <= 0) {
+        this.onToast('请输入有效的折算汇率');
+        return;
+      }
+      tx.originalAmount = amount;
+      tx.originalCurrency = this.state.currency;
+      tx.exchangeRate = rate;
+      tx.amount = Math.round(amount * rate);
+    }
+    if (this.state.combined) {
+      let secondAmount;
+      try {
+        secondAmount = parseAmountCents(this.state.secondAmount);
+      } catch {
+        this.onToast('请填写第二账户承担金额');
+        return;
+      }
+      if (secondAmount <= 0 || secondAmount >= tx.amount || this.state.secondAccountId === this.state.accountId) {
+        this.onToast('组合支付需要不同账户，且第二账户金额必须小于总额');
+        return;
+      }
+      tx.payments = [
+        { accountId: this.state.accountId, amount: tx.amount - secondAmount },
+        { accountId: this.state.secondAccountId, amount: secondAmount },
+      ];
+    }
+    if (this.state.photos.length) tx.photos = this.state.photos;
+    if (this.state.recurring) tx.recurring = this.state.recurring;
     if (this.initial?.sourceRecordKey) tx.sourceRecordKey = this.initial.sourceRecordKey;
     if (this.initial?.sourceId) tx.sourceId = this.initial.sourceId;
     try {
       validateTransaction(tx, this.accounts);
+      const months = Number(this.state.installmentMonths);
+      if (!this.initial && months > 1) {
+        const group = uid();
+        const base = Math.floor(tx.amount / months);
+        const remainder = tx.amount - base * months;
+        const installments = Array.from({ length: months }, (_, index) => {
+          const date = new Date(`${tx.date}T00:00:00`);
+          date.setMonth(date.getMonth() + index);
+          const item = { ...tx, id: uid(), date: toISODate(date), amount: base + (index === months - 1 ? remainder : 0), installmentGroupId: group, installmentMode: this.state.installmentMode, installmentNumber: index + 1, installmentCount: months };
+          delete item.recurring;
+          item.note = `${tx.note || '分期账单'}（${this.state.installmentMode === 'bill' ? '账单分期' : '支出分期'} ${index + 1}/${months}）`;
+          validateTransaction(item, this.accounts);
+          return item;
+        });
+        if (this.onCommit(installments) === false) return;
+        this.onToast(`已创建 ${months} 期账单，合计 ${formatMoney(tx.amount)}`);
+        this.close();
+        return;
+      }
     } catch (error) {
       this.onToast(error.message);
       return;
     }
     if (this.onSave(tx) === false) return;
-    this.onToast(keepOpen ? '已保存，可以继续记录' : `${this.initial ? '已更新' : '已记录'} ${formatMoney(amount)}`);
+    this.onToast(keepOpen ? '已保存，可以继续记录' : `${this.initial ? '已更新' : '已记录'} ${formatMoney(tx.amount)}`);
     if (keepOpen) {
+      this.mobilePage = 'categories';
       this.state.amount = '0';
       this.state.operand = null;
       this.state.operator = null;
       this.state.awaiting = false;
       this.state.note = '';
       this.state.claim = false;
+      this.state.combined = false;
+      this.state.secondAmount = '';
+      this.state.photos = [];
+      this.state.installmentMonths = 1;
+      this.state.recurring = '';
+      this.state.currency = 'CNY';
+      this.state.exchangeRate = 1;
       this.render();
     } else {
       this.close();
@@ -3702,16 +3992,17 @@ function applyAvatar() {
   document.querySelectorAll('[data-avatar]').forEach((image) => { image.src = source; });
 }
 
-function avatarDialog({ onToast }) {
+function avatarDialog({ onToast, onAdvanced }) {
   const root = document.querySelector('#modal-root');
   let selected = '';
-  root.innerHTML = `<div class="modal-backdrop"><section class="dialog avatar-dialog" role="dialog" aria-modal="true" aria-label="自定义头像"><h2>自定义头像</h2><p class="dialog-subtitle">从本地相册选择图片，居中裁剪为正方形并压缩保存。图片不会上传。</p><img class="avatar-preview" id="avatar-preview" src="${avatarSource()}" alt="头像预览"/><input id="avatar-file" type="file" accept="image/*,.heic,.heif" hidden/><div class="modal-actions avatar-actions"><button class="text-button" id="restore-avatar">恢复默认</button><button class="text-button primary" id="choose-avatar">选择本地图片</button></div><div class="modal-actions"><button class="text-button" id="cancel-avatar">取消</button><button class="text-button primary" id="save-avatar" disabled>保存头像</button></div></section></div>`;
+  root.innerHTML = `<div class="modal-backdrop"><section class="dialog avatar-dialog" role="dialog" aria-modal="true" aria-label="自定义头像"><h2>自定义头像</h2><p class="dialog-subtitle">从本地相册选择图片，居中裁剪为正方形并压缩保存。图片不会上传。</p><img class="avatar-preview" id="avatar-preview" src="${avatarSource()}" alt="头像预览"/><input id="avatar-file" type="file" accept="image/*,.heic,.heif" hidden/><div class="modal-actions avatar-actions"><button class="text-button" id="restore-avatar">恢复默认</button><button class="text-button primary" id="choose-avatar">选择本地图片</button></div><div class="modal-actions"><button class="text-button" id="avatar-advanced">高级功能中心</button></div><div class="modal-actions"><button class="text-button" id="cancel-avatar">取消</button><button class="text-button primary" id="save-avatar" disabled>保存头像</button></div></section></div>`;
   const preview = root.querySelector('#avatar-preview');
   const fileInput = root.querySelector('#avatar-file');
   const saveButton = root.querySelector('#save-avatar');
   const close = () => { root.innerHTML = ''; };
   root.querySelector('#choose-avatar').addEventListener('click', () => fileInput.click());
   root.querySelector('#cancel-avatar').addEventListener('click', close);
+  root.querySelector('#avatar-advanced').addEventListener('click', () => { close(); onAdvanced?.(); });
   root.querySelector('.modal-backdrop').addEventListener('click', (event) => { if (event.target.classList.contains('modal-backdrop')) close(); });
   root.querySelector('#restore-avatar').addEventListener('click', () => {
     try {
@@ -4027,6 +4318,231 @@ function openAiRecognition({ accounts, onCommit, onToast, onBack }) {
 }
 
 
+// advanced.js
+function esc(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]);
+}
+
+function applyCustomCategoryIcons(data) {
+  Object.values(categories).flat().forEach((category) => {
+    if (!category.defaultIcon) category.defaultIcon = category.icon;
+    category.icon = data.customIcons?.[category.id] || category.defaultIcon;
+    category.children?.forEach((child) => {
+      if (!child.defaultIcon) child.defaultIcon = child.icon;
+      child.icon = data.customIcons?.[child.id] || child.defaultIcon;
+    });
+  });
+}
+
+function processRecurring(data) {
+  const rules = data.recurring || [];
+  if (!rules.length) return null;
+  const nextData = JSON.parse(JSON.stringify(data));
+  const generated = [];
+  nextData.recurring.forEach((rule) => {
+    let guard = 0;
+    while (rule.nextDate <= todayISO() && guard < 100) {
+      generated.push({ ...rule.transaction, id: `recurring-${rule.id}-${rule.nextDate}`, date: rule.nextDate, sourceRecordKey: `recurring:${rule.id}:${rule.nextDate}` });
+      const date = new Date(`${rule.nextDate}T00:00:00`);
+      if (rule.interval === 'weekly') date.setDate(date.getDate() + 7);
+      else if (rule.interval === 'yearly') date.setFullYear(date.getFullYear() + 1);
+      else date.setMonth(date.getMonth() + 1);
+      rule.nextDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      guard += 1;
+    }
+  });
+  if (!generated.length) return null;
+  generated.forEach((tx) => validateTransaction(tx, nextData.accounts));
+  nextData.transactions.push(...generated);
+  return nextData;
+}
+
+function download(content, name, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function renderAdvanced(data) {
+  const month = todayISO().slice(0, 7);
+  const ledgerOptions = (data.ledgers || [{ id: 'main', name: '默认账本' }]).map((ledger) => `<option value="${ledger.id}" ${data.settings?.activeLedgerId === ledger.id ? 'selected' : ''}>${esc(ledger.name)}</option>`).join('');
+  const categoryOptions = Object.values(categories).flat().map((category) => `<option value="${category.id}">${category.name}</option>`).join('');
+  const iconOptions = ['food', 'transport', 'shopping', 'study', 'games', 'health', 'housing', 'other'].map((name) => `<option value="${name}">${name}</option>`).join('');
+  const recurring = (data.recurring || []).map((rule) => `<div class="advanced-row"><span>${esc(rule.transaction.note || rule.transaction.category)}<small>下次 ${rule.nextDate} · ${rule.interval}</small></span><button class="text-button danger" data-advanced-action="delete-recurring" data-id="${rule.id}">删除规则</button></div>`).join('') || '<p class="advanced-empty">在记账高级选项中设置周期后，会在这里显示。</p>';
+  const templates = (data.templates || []).map((template) => `<div class="advanced-row"><span>${esc(template.name)}<small>${formatMoney(template.amount)} · ${esc(template.note)}</small></span><button class="text-button danger" data-advanced-action="delete-template" data-id="${template.id}">删除</button></div>`).join('') || '<p class="advanced-empty">在账单详情中可将一笔记录保存为模板。</p>';
+  const accounts = data.accounts.map((account) => `<div class="advanced-row"><span>${esc(account.name)}<small>${account.archived ? '已归档' : ''} ${account.hidden ? '已隐藏' : ''}</small></span><span><button class="text-button" data-advanced-action="toggle-hidden" data-id="${account.id}">${account.hidden ? '取消隐藏' : '隐藏'}</button><button class="text-button" data-advanced-action="toggle-archive" data-id="${account.id}">${account.archived ? '取消归档' : '归档'}</button></span></div>`).join('');
+  const rates = data.settings?.rates || { USD: 7.2, EUR: 7.8, HKD: 0.92, JPY: 0.048 };
+  return `<div class="advanced-grid">
+    <section class="panel advanced-card"><h2>分类预算</h2><p>按月份和类别设置额度，分析页会显示实际使用率。</p><label class="form-field">月份<input id="category-budget-month" type="month" value="${month}"/></label><label class="form-field">类别<select id="category-budget-category">${categoryOptions}</select></label><label class="form-field">预算（元）<input id="category-budget-amount" inputmode="decimal" placeholder="500.00"/></label><button class="text-button primary" data-advanced-action="save-category-budget">保存分类预算</button></section>
+    <section class="panel advanced-card"><h2>多账本与多币种</h2><label class="form-field">当前账本<select id="active-ledger">${ledgerOptions}</select></label><div class="advanced-inline"><input id="new-ledger-name" maxlength="16" placeholder="新账本名称"/><button class="text-button" data-advanced-action="new-ledger">创建账本</button></div><div class="rate-grid">${Object.entries(rates).map(([currency, rate]) => `<label class="form-field">${currency} → CNY<input data-rate-currency="${currency}" type="number" min="0.000001" step="0.000001" value="${rate}"/></label>`).join('')}</div><p>录入外币时按此汇率折算成人民币统计，同时保留原币金额。</p><p class="advanced-empty">来源：${data.settings?.rateSource || '内置参考值，等待更新'}<br/>数据日期：${data.settings?.rateUpdatedAt || '尚未联网更新'}</p><button class="text-button" data-advanced-action="refresh-rates">立即更新权威参考汇率</button></section>
+    <section class="panel advanced-card"><h2>周期账单与模板</h2><h3>周期规则</h3>${recurring}<h3>快捷模板</h3>${templates}</section>
+    <section class="panel advanced-card"><h2>账户归档与隐藏</h2><p>归档账户不再出现在新增记账中；隐藏账户不影响历史统计。</p>${accounts}</section>
+    <section class="panel advanced-card"><h2>数据与显示</h2><div class="advanced-actions"><button class="text-button" data-advanced-action="export-excel">导出 Excel</button><button class="text-button" data-advanced-action="backup-json">全量 JSON 备份</button><button class="text-button" data-advanced-action="restore-json">恢复 JSON 备份</button></div><label class="form-field">字体大小<select id="font-scale"><option value="1" ${data.settings?.fontScale === 1 ? 'selected' : ''}>标准</option><option value="1.08" ${data.settings?.fontScale === 1.08 ? 'selected' : ''}>较大</option><option value="1.16" ${data.settings?.fontScale === 1.16 ? 'selected' : ''}>特大</option></select></label><label class="advanced-toggle"><input id="quick-open" type="checkbox" ${data.settings?.quickOpen ? 'checked' : ''}/>快速打开：直接进入金额页</label><div class="advanced-inline"><select id="custom-icon-category">${categoryOptions}</select><select id="custom-icon-name">${iconOptions}</select><button class="text-button" data-advanced-action="save-custom-icon">设置分类图标</button></div><button class="text-button" data-advanced-action="biometric">${data.settings?.biometricId ? '关闭 Face ID / Touch ID 解锁' : '启用 Face ID / Touch ID 解锁'}</button></section>
+  </div>`;
+}
+
+async function refreshExchangeRates({ data, onChange, onToast }) {
+  onToast('正在获取最新公共机构参考汇率…');
+  const response = await fetch('https://api.frankfurter.dev/v1/latest?base=CNY&symbols=USD,EUR,HKD,JPY', { cache: 'no-store' });
+  if (!response.ok) throw new Error(`汇率服务返回 ${response.status}`);
+  const payload = await response.json();
+  if (!payload.rates || !payload.date) throw new Error('汇率响应缺少日期或数据');
+  const next = JSON.parse(JSON.stringify(data));
+  Object.entries(payload.rates).forEach(([currency, rate]) => {
+    if (Number.isFinite(rate) && rate > 0) next.settings.rates[currency] = 1 / rate;
+  });
+  next.settings.rateUpdatedAt = payload.date;
+  next.settings.rateSource = 'Frankfurter · 欧洲央行等公共机构参考汇率';
+  onChange(next);
+  onToast(`汇率已更新，数据日期 ${payload.date}`);
+}
+
+async function handleAdvancedAction(action, context) {
+  const { data, onChange, onToast } = context;
+  if (action === 'refresh-rates') return refreshExchangeRates(context);
+  const next = JSON.parse(JSON.stringify(data));
+  if (action === 'save-category-budget') {
+    const month = document.querySelector('#category-budget-month').value;
+    const category = document.querySelector('#category-budget-category').value;
+    try {
+      const amount = parseAmountCents(document.querySelector('#category-budget-amount').value);
+      if (!month || amount <= 0) throw new Error('请填写有效月份和预算');
+      next.categoryBudgets = next.categoryBudgets || {};
+      next.categoryBudgets[month] = { ...next.categoryBudgets[month], [category]: amount };
+      onChange(next);
+      onToast('分类预算已保存');
+    } catch (error) { onToast(error.message); }
+  }
+  if (action === 'new-ledger') {
+    const name = document.querySelector('#new-ledger-name').value.trim();
+    if (!name || next.ledgers?.some((ledger) => ledger.name === name)) { onToast('账本名称不能为空或重复'); return; }
+    const id = uid();
+    next.ledgers = [...(next.ledgers || []), { id, name }];
+    next.settings.activeLedgerId = id;
+    onChange(next);
+    onToast('新账本已创建并切换');
+  }
+  if (action === 'delete-recurring') {
+    next.recurring = (next.recurring || []).filter((rule) => rule.id !== context.id);
+    onChange(next);
+    onToast('周期规则已删除，已生成账单不受影响');
+  }
+  if (action === 'delete-template') {
+    next.templates = (next.templates || []).filter((template) => template.id !== context.id);
+    onChange(next);
+    onToast('模板已删除');
+  }
+  if (action === 'export-excel') {
+    const rows = data.transactions.map((tx) => `<tr><td>${tx.date}</td><td>${tx.type}</td><td>${tx.amount / 100}</td><td>${esc(tx.category || '转账')}</td><td>${esc(tx.note)}</td></tr>`).join('');
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"/></head><body><table><tr><th>日期</th><th>类型</th><th>金额（元）</th><th>类别</th><th>备注</th></tr>${rows}</table></body></html>`;
+    download(`\uFEFF${html}`, `澄记-${todayISO()}.xls`, 'application/vnd.ms-excel');
+    onToast('已导出 Excel 可打开的 .xls 文件');
+  }
+  if (action === 'backup-json') {
+    const backup = { ...data, avatar: localStorage.getItem('clear-ledger-avatar'), theme: localStorage.getItem('clear-ledger-theme'), exportedAt: new Date().toISOString(), version: 2 };
+    download(JSON.stringify(backup, null, 2), `澄记完整备份-${todayISO()}.json`, 'application/json');
+    onToast('完整备份已导出，包含设置和本地头像');
+  }
+  if (action === 'restore-json') {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.addEventListener('change', async () => {
+      try {
+        const parsed = JSON.parse(await input.files[0].text());
+        if (!Array.isArray(parsed.accounts) || !Array.isArray(parsed.transactions)) throw new Error('备份缺少账户或账单');
+        parsed.transactions.forEach((tx) => validateTransaction(tx, parsed.accounts));
+        if (parsed.avatar) localStorage.setItem('clear-ledger-avatar', parsed.avatar);
+        onChange(parsed);
+        onToast('备份已完整恢复');
+      } catch (error) { onToast(error.message || '备份文件无效'); }
+    });
+    input.click();
+  }
+  if (action === 'toggle-hidden' || action === 'toggle-archive') {
+    const key = action === 'toggle-hidden' ? 'hidden' : 'archived';
+    next.accounts = next.accounts.map((account) => account.id === context.id ? { ...account, [key]: !account[key] } : account);
+    onChange(next);
+    onToast('账户显示状态已更新');
+  }
+  if (action === 'save-custom-icon') {
+    const category = document.querySelector('#custom-icon-category').value;
+    next.customIcons = { ...next.customIcons, [category]: document.querySelector('#custom-icon-name').value };
+    applyCustomCategoryIcons(next);
+    onChange(next);
+    onToast('分类图标已全局更新');
+  }
+  if (action === 'biometric') {
+    if (next.settings.biometricId) {
+      delete next.settings.biometricId;
+      onChange(next);
+      onToast('生物识别解锁已关闭');
+      return;
+    }
+    if (!window.PublicKeyCredential || !navigator.credentials) { onToast('当前浏览器或环境不支持平台生物识别'); return; }
+    try {
+      const credential = await navigator.credentials.create({ publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name: '澄记' },
+        user: { id: crypto.getRandomValues(new Uint8Array(32)), name: 'local-user', displayName: '澄记用户' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+        timeout: 60000,
+      } });
+      if (!credential) throw new Error('未创建凭据');
+      next.settings.biometricId = Array.from(new Uint8Array(credential.rawId));
+      onChange(next);
+      onToast('生物识别解锁已启用');
+    } catch (error) { onToast(`未启用：${error.message}`); }
+  }
+}
+
+function handleAdvancedChange(target, data, onChange) {
+  const next = JSON.parse(JSON.stringify(data));
+  if (target.id === 'active-ledger') {
+    next.settings.activeLedgerId = target.value;
+    onChange(next);
+  }
+  if (target.id === 'font-scale') {
+    next.settings.fontScale = Number(target.value);
+    onChange(next);
+  }
+  if (target.id === 'quick-open') {
+    next.settings.quickOpen = target.checked;
+    onChange(next);
+  }
+  if (target.dataset.rateCurrency) {
+    const rate = Number(target.value);
+    if (!Number.isFinite(rate) || rate <= 0) return;
+    next.settings.rates = { ...next.settings.rates, [target.dataset.rateCurrency]: rate };
+    onChange(next);
+  }
+}
+
+function showBiometricLock(data) {
+  const id = data.settings?.biometricId;
+  if (!id) return;
+  const root = document.querySelector('#modal-root');
+  root.innerHTML = `<div class="modal-backdrop"><section class="dialog" role="dialog" aria-modal="true" aria-label="澄记已锁定"><h2>澄记已锁定</h2><p class="dialog-subtitle">使用设备上的 Face ID 或 Touch ID 解锁本地账本。</p><button class="text-button primary" id="biometric-unlock">使用生物识别解锁</button><p class="advanced-empty" id="unlock-status"></p></section></div>`;
+  root.querySelector('#biometric-unlock').addEventListener('click', async () => {
+    try {
+      await navigator.credentials.get({ publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        allowCredentials: [{ type: 'public-key', id: Uint8Array.from(id) }],
+        userVerification: 'required',
+        timeout: 60000,
+      } });
+      root.innerHTML = '';
+    } catch (error) {
+      root.querySelector('#unlock-status').textContent = `解锁未完成：${error.message}`;
+    }
+  });
+}
+
+
 // app.js
 const main = document.querySelector('#main-content');
 const topbar = document.querySelector('#topbar');
@@ -4069,8 +4585,9 @@ function showToast(message) {
 
 function persist(nextData = data) {
   try {
-    saveData(nextData);
-    data = nextData;
+    const normalized = normalizeData(nextData);
+    saveData(normalized);
+    data = normalized;
     return true;
   } catch (error) {
     showToast(error.message || '保存失败，请导出数据后清理存储空间');
@@ -4078,22 +4595,45 @@ function persist(nextData = data) {
   }
 }
 
+function advanceDateString(dateText, interval) {
+  const date = new Date(`${dateText}T00:00:00`);
+  if (interval === 'weekly') date.setDate(date.getDate() + 7);
+  else if (interval === 'yearly') date.setFullYear(date.getFullYear() + 1);
+  else date.setMonth(date.getMonth() + 1);
+  return toISODate(date);
+}
+
 function commitTransaction(tx) {
-  const exists = data.transactions.some((item) => item.id === tx.id);
+  const normalizedTx = { ...tx, ledgerId: tx.ledgerId || data.settings.activeLedgerId || 'main' };
+  const exists = data.transactions.some((item) => item.id === normalizedTx.id);
   const transactions = exists
-    ? data.transactions.map((item) => item.id === tx.id ? tx : item)
-    : [...data.transactions, tx];
-  if (!persist({ ...data, transactions })) return false;
+    ? data.transactions.map((item) => item.id === normalizedTx.id ? normalizedTx : item)
+    : [...data.transactions, normalizedTx];
+  let recurring = data.recurring || [];
+  if (normalizedTx.recurring && !exists) {
+    const template = { ...normalizedTx };
+    delete template.id;
+    delete template.recurring;
+    recurring = [...recurring, { id: uid(), interval: normalizedTx.recurring, nextDate: advanceDateString(normalizedTx.date, normalizedTx.recurring), transaction: template }];
+  }
+  if (!persist({ ...data, transactions, recurring })) return false;
   state.justSaved = true;
   render();
   return true;
 }
 
 function commitTransactions(transactions) {
-  if (!persist({ ...data, transactions: [...data.transactions, ...transactions] })) return false;
+  const activeLedgerId = data.settings.activeLedgerId || 'main';
+  const normalized = transactions.map((tx) => ({ ...tx, ledgerId: tx.ledgerId || activeLedgerId }));
+  if (!persist({ ...data, transactions: [...data.transactions, ...normalized] })) return false;
   state.justSaved = true;
   render();
   return true;
+}
+
+function currentLedgerTransactions() {
+  const active = data.settings.activeLedgerId || 'main';
+  return data.transactions.filter((tx) => (tx.ledgerId || 'main') === active);
 }
 
 function getPeriodRange() {
@@ -4115,7 +4655,7 @@ function getPeriodRange() {
     end = new Date(cursor.getFullYear(), 11, 31);
     label = `${cursor.getFullYear()}年`;
   } else if (state.period === 'all') {
-    const dates = data.transactions.map((tx) => tx.date).sort();
+    const dates = currentLedgerTransactions().map((tx) => tx.date).sort();
     start = new Date(`${dates[0] || todayISO()}T00:00:00`);
     end = new Date(`${dates[dates.length - 1] || todayISO()}T00:00:00`);
     label = '全部记录';
@@ -4191,7 +4731,7 @@ function summarySection(id, title, iconName, items) {
 
 function currentBudgetInsight() {
   const range = getPeriodRange();
-  const snapshot = createPeriodSnapshot(data.transactions, { ...range, asOf: todayISO() });
+  const snapshot = createPeriodSnapshot(currentLedgerTransactions(), { ...range, asOf: todayISO() });
   return budgetInsight(snapshot, data.budgets[monthKey(state.cursor)] || 0);
 }
 
@@ -4204,18 +4744,24 @@ function budgetCard() {
   const classificationFact = insight.unclassified ? `<span>${insight.unclassified} 笔支出待分类，暂不做类别趋势判断</span>` : '';
   const evidenceAction = insight.isFuture ? '' : `<button class="text-button" data-action="budget-evidence">核对 ${formatMoney(insight.spent)} 的账单</button>`;
   const evidenceScope = insight.isFuture ? '月份开始后生成证据，当前不计算消费速度' : `证据口径：${insight.evidence.start} 至 ${insight.evidence.end}，仅含已发生支出`;
+  const categoryBudgetLines = Object.entries(data.categoryBudgets?.[monthKey(state.cursor)] || {}).map(([categoryId, budget]) => {
+    const spent = insight.evidence.transactions.filter((tx) => tx.category === categoryId).reduce((sum, tx) => sum + tx.amount, 0);
+    const name = [...categories.expense, ...categories.income].find((item) => item.id === categoryId)?.name || categoryId;
+    return `<span>${name}：${formatMoney(spent)} / ${formatMoney(budget)} · ${(spent / budget * 100).toFixed(1)}%</span>`;
+  }).join('');
   return `<section class="budget-card panel" data-rule-id="${insight.ruleId}">
     <div class="budget-heading"><div><span class="section-icon">${icon('budget')}</span><span><h2>${title}</h2><p>${insight.explanation}</p></span></div><button class="text-button" data-action="budget">${insight.budget ? '调整预算' : '设置预算'}</button></div>
     <div class="budget-numbers"><strong>${formatMoney(insight.spent)}</strong><span>${insight.budget ? `/ ${formatMoney(insight.budget)} · 已使用 ${insight.ratio.toFixed(1)}%` : '本月尚未设置预算'}</span></div>
     <div class="progress-track"><div class="progress-bar ${level}" style="--progress:${Math.min(insight.ratio, 100).toFixed(2)}%"></div></div>
     <div class="insight-facts"><span>已过去 ${insight.daysPassed} 天</span><span>剩余 ${insight.daysLeft} 天</span>${futureFact}${classificationFact}</div>
+    ${categoryBudgetLines ? `<div class="category-budget-lines">${categoryBudgetLines}</div>` : ''}
     <div class="insight-actions"><small>${evidenceScope}</small>${evidenceAction}</div>
   </section>`;
 }
 
 function renderAnalysis() {
   const range = getPeriodRange();
-  const transactions = applyAnalysisFilters(filterByRange(data.transactions, range.start, range.end));
+  const transactions = applyAnalysisFilters(filterByRange(currentLedgerTransactions(), range.start, range.end));
   const summary = summarize(transactions);
   const today = todayISO();
   const elapsedEnd = range.start <= today && range.end >= today ? today : range.end;
@@ -4234,7 +4780,7 @@ function renderAnalysis() {
   const monthlyValues = Array.from({ length: 12 }, (_, index) => {
     const start = `${monthlyYear}-${String(index + 1).padStart(2, '0')}-01`;
     const end = toISODate(new Date(monthlyYear, index + 1, 0));
-    const monthSummary = summarize(filterByRange(data.transactions, start, end));
+    const monthSummary = summarize(filterByRange(currentLedgerTransactions(), start, end));
     return state.chartMetric === 'balance' ? monthSummary.balance : monthSummary[state.chartMetric];
   });
   const monthlyRange = `${monthlyYear}-01-01 至 ${monthlyYear}-12-31`;
@@ -4293,6 +4839,7 @@ function transactionName(tx) {
 }
 
 function transactionAccountText(tx) {
+  if (Array.isArray(tx.payments)) return `${tx.payments.map((payment) => data.accounts.find((account) => account.id === payment.accountId)?.name || '未知账户').join(' + ')}（组合支付）`;
   const from = data.accounts.find((account) => account.id === tx.accountId)?.name || '未知账户';
   if (tx.type !== 'transfer') return from;
   const to = data.accounts.find((account) => account.id === tx.toAccountId)?.name || '未知账户';
@@ -4312,7 +4859,7 @@ function transactionRow(tx, index) {
 
 function getLedgerTransactions() {
   const query = state.search.trim().toLowerCase();
-  return data.transactions.filter((tx) => {
+  return currentLedgerTransactions().filter((tx) => {
     if (state.ledgerRange && (tx.date < state.ledgerRange.start || tx.date > state.ledgerRange.end)) return false;
     if (state.ledgerMonth !== 'all' && !tx.date.startsWith(state.ledgerMonth)) return false;
     if (state.ledgerCategory !== 'all' && tx.category !== state.ledgerCategory && tx.subcategory !== state.ledgerCategory) return false;
@@ -4324,7 +4871,7 @@ function getLedgerTransactions() {
 
 function renderLedger() {
   const start = monthKey().concat('-01');
-  const currentSummary = summarize(filterByRange(data.transactions, start, todayISO()));
+  const currentSummary = summarize(filterByRange(currentLedgerTransactions(), start, todayISO()));
   const transactions = getLedgerTransactions();
   const hasFilters = state.ledgerRange || state.ledgerMonth !== 'all' || state.ledgerCategory !== 'all' || state.ledgerType !== 'all' || Boolean(state.search);
   const viewSummary = hasFilters ? summarize(transactions) : currentSummary;
@@ -4343,7 +4890,7 @@ function renderLedger() {
   const empty = `<section class="panel empty-state"><span class="empty-icon">${icon('ledger')}</span><h2>${state.search ? '没有找到匹配记录' : '账本还是空的'}</h2><p>${state.search ? '试试其他关键词，或清除筛选条件。' : '从一顿午餐、一笔工资开始，记录你的财务生活。'}</p><div class="modal-actions"><button class="text-button primary" data-action="add">记一笔</button>${!data.transactions.length ? '<button class="text-button" data-action="restore-demo">恢复示例数据</button>' : ''}</div></section>`;
   const evidenceBanner = state.ledgerRange ? `<div class="evidence-banner"><div><strong>预算证据与当前筛选结果</strong><span>${state.ledgerRange.start} 至 ${state.ledgerRange.end} · ${transactions.length} 笔 · 支出 ${formatMoney(viewSummary.expense)} · 导出沿用此范围</span></div><button class="text-button" data-action="clear-evidence">退出核对</button></div>` : '';
   const labelPrefix = hasFilters ? '筛选' : '本月';
-  const monthOptions = [...new Set(data.transactions.map((tx) => tx.date.slice(0, 7)))].sort().reverse().map((month) => `<option value="${month}" ${state.ledgerMonth === month ? 'selected' : ''}>${month.replace('-', ' 年 ')} 月</option>`).join('');
+  const monthOptions = [...new Set(currentLedgerTransactions().map((tx) => tx.date.slice(0, 7)))].sort().reverse().map((month) => `<option value="${month}" ${state.ledgerMonth === month ? 'selected' : ''}>${month.replace('-', ' 年 ')} 月</option>`).join('');
   const ledgerCategoryOptions = Object.entries(categories).map(([type, items]) => `<optgroup label="${type === 'expense' ? '支出分类' : '收入分类'}">${items.map((item) => `<option value="${item.id}" ${state.ledgerCategory === item.id ? 'selected' : ''}>${item.name}</option>`).join('')}</optgroup>`).join('');
   return `${evidenceBanner}<div class="overview-cards">
       <div class="overview-card accent"><span>${labelPrefix}净额</span><strong>${formatMoney(viewSummary.balance)}</strong></div>
@@ -4362,7 +4909,7 @@ function renderLedger() {
 
 function renderAssets() {
   const snapshot = getAssetSnapshot(data);
-  const accounts = data.accounts.map((account) => {
+  const accounts = data.accounts.filter((account) => !account.archived && !account.hidden).map((account) => {
     const balance = getAccountBalance(account.id, data);
     const count = data.transactions.filter((tx) => tx.accountId === account.id || tx.toAccountId === account.id).length;
     return `<button class="account-card" data-account="${account.id}" data-account-id="${account.id}" aria-label="编辑账户 ${escapeHtml(account.name)}"><div class="account-card-head"><span class="account-icon">${icon(account.icon)}</span><span class="account-kind">${account.kind === 'debt' ? '信用账户' : '资产账户'}</span></div><h2>${escapeHtml(account.name)}</h2><strong class="account-balance ${balance < 0 ? 'negative' : ''}">${formatMoney(balance)}</strong><small>${count} 笔关联记录</small></button>`;
@@ -4378,10 +4925,13 @@ function renderAssets() {
 function renderTopbar() {
   const config = {
     analysis: { title: '分析', subtitle: '看清收支趋势，掌握自己的财务节奏。' },
-    ledger: { title: '账本', subtitle: `共 ${data.transactions.length} 笔记录，所有数据仅保存在本机。` },
+    ledger: { title: '账本', subtitle: `当前账本共 ${currentLedgerTransactions().length} 笔记录，数据仅保存在本机。` },
     assets: { title: '资产', subtitle: `${data.accounts.length} 个账户，净资产随每一笔记录自动更新。` },
+    advanced: { title: '高级功能', subtitle: '按需启用预算、自动化、账本、账户和数据管理能力。' },
   }[state.page];
-  const action = state.page === 'analysis'
+  const action = state.page === 'advanced'
+    ? `<button class="soft-button" data-page="analysis">${icon('left')}<span>返回分析</span></button>`
+    : state.page === 'analysis'
     ? `<button class="soft-button" data-action="filter">${icon('filter')}<span>筛选</span></button>`
     : state.page === 'ledger'
       ? `<button class="soft-button invoice-entry" data-action="invoice">${icon('invoice')}<span>发票识别</span></button><button class="icon-button" data-action="import" aria-label="导入 CSV" title="导入 CSV">${icon('upload')}</button><button class="icon-button" data-action="export" aria-label="导出当前账本" title="导出当前账本">${icon('download')}</button>`
@@ -4390,10 +4940,22 @@ function renderTopbar() {
   topbar.innerHTML = `<div class="topbar-row"><div><h1 class="page-title">${config.title}</h1><p class="page-subtitle">${config.subtitle}</p></div><div class="topbar-actions">${mobileTheme}${action}<button class="avatar-button" data-action="avatar" aria-label="自定义头像"><img data-avatar src="${avatarSource()}" alt="我的自定义头像" /></button></div></div>`;
 }
 
+function applyUserPreferences() {
+  applyCustomCategoryIcons(data);
+  document.body.style.zoom = String(data.settings.fontScale || 1);
+}
+
+function changeAdvancedData(nextData) {
+  if (!persist(nextData)) return;
+  applyUserPreferences();
+  render();
+}
+
 function render() {
+  applyUserPreferences();
   main.classList.toggle('animate-updates', !hasRendered || state.justSaved);
   renderTopbar();
-  main.innerHTML = state.page === 'analysis' ? renderAnalysis() : state.page === 'ledger' ? renderLedger() : renderAssets();
+  main.innerHTML = state.page === 'analysis' ? renderAnalysis() : state.page === 'ledger' ? renderLedger() : state.page === 'advanced' ? renderAdvanced(data) : renderAssets();
   document.querySelectorAll('.side-nav-item, .mobile-nav-item').forEach((button) => {
     const active = button.dataset.page === state.page;
     button.classList.toggle('active', active);
@@ -4406,10 +4968,14 @@ function render() {
 
 function openAddEntry(initialTransaction = null) {
   openEntry({
-    accounts: data.accounts,
+    accounts: data.accounts.filter((account) => !account.archived),
+    templates: data.templates || [],
+    quickOpen: data.settings.quickOpen,
+    rates: data.settings.rates,
     initialTransaction,
     onToast: showToast,
     onSave: commitTransaction,
+    onCommit: commitTransactions,
     onInvoice: () => openInvoiceDialog(true),
     onAi: () => openAiDialog(true),
   });
@@ -4456,9 +5022,16 @@ function openTransactionDetail(id) {
     <div class="detail-row"><span>账户</span><strong>${escapeHtml(transactionAccountText(tx))}</strong></div>
     <div class="detail-row"><span>备注</span><strong>${escapeHtml(tx.note || '无')}</strong></div>
     ${tx.claim ? '<div class="detail-row"><span>报销</span><strong>待报销</strong></div>' : ''}
-  </div><div class="modal-actions"><button class="text-button danger" id="delete-transaction">${icon('trash')}删除</button><button class="text-button" id="edit-transaction">编辑</button><button class="text-button primary" id="close-detail">完成</button></div></section></div>`;
+    ${tx.originalAmount ? `<div class="detail-row"><span>原币金额</span><strong>${tx.originalCurrency} ${(tx.originalAmount / 100).toFixed(2)} · 汇率 ${tx.exchangeRate}</strong></div>` : ''}
+    ${tx.photos?.length ? `<div class="detail-row"><span>票据照片</span><span class="detail-photos">${tx.photos.map((photo) => `<img src="${photo}" alt="账单票据照片"/>`).join('')}</span></div>` : ''}
+  </div><div class="modal-actions"><button class="text-button danger" id="delete-transaction">${icon('trash')}删除</button><button class="text-button" id="save-template">存为模板</button><button class="text-button" id="edit-transaction">编辑</button><button class="text-button primary" id="close-detail">完成</button></div></section></div>`;
   modalRoot.querySelector('.modal-backdrop').addEventListener('click', (event) => { if (event.target.classList.contains('modal-backdrop')) closeDialog(); });
   modalRoot.querySelector('#close-detail').addEventListener('click', closeDialog);
+  modalRoot.querySelector('#save-template').addEventListener('click', () => {
+    const template = { id: uid(), name: tx.note || transactionName(tx), amount: tx.amount, type: tx.type, category: tx.category, subcategory: tx.subcategory, accountId: tx.accountId, toAccountId: tx.toAccountId, note: tx.note || '' };
+    if (!persist({ ...data, templates: [...(data.templates || []), template] })) return;
+    showToast('已保存为快捷模板，可在记账高级选项中使用');
+  });
   modalRoot.querySelector('#edit-transaction').addEventListener('click', () => {
     closeDialog();
     openAddEntry(tx);
@@ -4638,6 +5211,9 @@ document.addEventListener('click', (event) => {
   if (pageButton) {
     state.page = pageButton.dataset.page;
     render();
+    if (state.page === 'advanced' && navigator.onLine && data.settings.rateUpdatedAt !== todayISO()) {
+      refreshExchangeRates({ data, onChange: changeAdvancedData, onToast: showToast }).catch((error) => showToast(`汇率暂未更新：${error.message}`));
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
@@ -4688,6 +5264,16 @@ document.addEventListener('click', (event) => {
   const transaction = event.target.closest('[data-tx-id]');
   if (transaction) {
     openTransactionDetail(transaction.dataset.txId);
+    return;
+  }
+  const advancedButton = event.target.closest('[data-advanced-action]');
+  if (advancedButton) {
+    Promise.resolve(handleAdvancedAction(advancedButton.dataset.advancedAction, {
+      data,
+      id: advancedButton.dataset.id,
+      onChange: changeAdvancedData,
+      onToast: showToast,
+    })).catch((error) => showToast(error.message));
     return;
   }
   const chartExport = event.target.closest('[data-export-chart]');
@@ -4770,7 +5356,7 @@ document.addEventListener('click', (event) => {
     import: openCsvImport,
     invoice: () => openInvoiceDialog(),
     ai: () => openAiDialog(),
-    avatar: () => avatarDialog({ onToast: showToast }),
+    avatar: () => avatarDialog({ onToast: showToast, onAdvanced: () => { state.page = 'advanced'; render(); } }),
     theme: toggleTheme,
     export: exportCsv,
   };
@@ -4787,6 +5373,10 @@ document.addEventListener('input', (event) => {
 });
 
 document.addEventListener('change', (event) => {
+  if (['active-ledger', 'font-scale', 'quick-open'].includes(event.target.id) || event.target.dataset.rateCurrency) {
+    handleAdvancedChange(event.target, data, changeAdvancedData);
+    return;
+  }
   if (event.target.id === 'ledger-month') {
     state.ledgerMonth = event.target.value;
     render();
@@ -4823,6 +5413,8 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+const recurringResult = processRecurring(data);
+if (recurringResult) persist(recurringResult);
 const savedTheme = localStorage.getItem('clear-ledger-theme');
 document.documentElement.classList.toggle('dark', savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
 syncThemeColor();
@@ -4834,6 +5426,7 @@ if (document.documentElement.classList.contains('dark')) {
   themeIcon.innerHTML = icon('sun');
 }
 render();
+showBiometricLock(data);
 
 
 })();
